@@ -1,0 +1,43 @@
+table Accumulate_Ej3_Reemplazos
+	lineageTag: dffeb5f3-ce4d-40d3-a2a5-6f615972660e
+
+	column IDPedido
+		dataType: int64
+		lineageTag: 63197079-0975-4432-aa0a-4fb4f289d3f6
+		sourceColumn: IDPedido
+
+	column Cliente
+		dataType: string
+		lineageTag: 431822d5-908b-4830-8130-7a01026771ea
+		sourceColumn: Cliente
+
+	partition Accumulate_Ej3_Reemplazos = m
+		mode: import
+		queryGroup: 'List.Accumulate'
+		source =
+				let
+				    Sucia = #table(
+				        type table [IDPedido = Int64.Type, Cliente = text],
+				        {
+				            {1, "ANDES"},
+				            {2, "Sur "},
+				            {3, "norte"},
+				            {4, "Pacifico"},
+				            {5, "Andes"},
+				            {6, "Sur"}
+				        }
+				    ),
+				    Reemplazos = {
+				        {"ANDES", "Andes"},
+				        {"Sur ", "Sur"},
+				        {"norte", "Norte"},
+				        {"Pacifico", "Pacífico"}
+				    },
+				    Limpia = List.Accumulate(
+				        Reemplazos,
+				        Sucia,
+				        (tabla, par) => Table.ReplaceValue(tabla, par{0}, par{1}, Replacer.ReplaceValue, {"Cliente"})
+				    )
+				in
+				    Limpia
+

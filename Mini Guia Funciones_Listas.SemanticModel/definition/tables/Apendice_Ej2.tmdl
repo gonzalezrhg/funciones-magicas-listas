@@ -1,0 +1,31 @@
+table Apendice_Ej2
+	lineageTag: 382ecb0f-c365-4205-a2a9-6032908aaa94
+
+	column Criterio
+		dataType: string
+		lineageTag: 6592aff1-838b-42a2-8a70-3cc0d8b0359c
+		sourceColumn: Criterio
+
+	column Resultado
+		dataType: string
+		lineageTag: 20f3aca1-3cdb-46f7-b393-b149386f881f
+		sourceColumn: Resultado
+
+	partition Apendice_Ej2 = m
+		mode: import
+		queryGroup: 'Apéndice Criterios'
+		source =
+				let
+				    Clientes = {"Andes", "ANDES", " andes", "Sur"},
+				    Mostrar = (r) => if r[HasError] then "Error: " & r[Error][Message] else Text.Combine(List.Transform(r[Value], each """" & _ & """"), ", "),
+				    Pruebas = {
+				        {"Sin criterio", try List.Distinct(Clientes)},
+				        {"Comparer.OrdinalIgnoreCase", try List.Distinct(Clientes, Comparer.OrdinalIgnoreCase)},
+				        {"each Text.Trim(Text.Lower(_))", try List.Distinct(Clientes, each Text.Trim(Text.Lower(_)))},
+				        {"{each Text.Trim(_), Comparer.OrdinalIgnoreCase}", try List.Distinct(Clientes, {each Text.Trim(_), Comparer.OrdinalIgnoreCase})},
+				        {"(x, y) => Text.Trim(Text.Lower(x)) = Text.Trim(Text.Lower(y))", try List.Distinct(Clientes, (x, y) => Text.Trim(Text.Lower(x)) = Text.Trim(Text.Lower(y)))}
+				    },
+				    Resultado = #table(type table [Criterio = text, Resultado = text], List.Transform(Pruebas, each {_{0}, Mostrar(_{1})}))
+				in
+				    Resultado
+

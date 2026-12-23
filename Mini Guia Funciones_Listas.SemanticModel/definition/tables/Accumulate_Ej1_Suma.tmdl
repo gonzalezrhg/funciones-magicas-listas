@@ -1,0 +1,33 @@
+table Accumulate_Ej1_Suma
+	lineageTag: fd62c3f3-d156-413a-a756-737cfbabdfe2
+
+	column Metodo
+		dataType: string
+		lineageTag: e29d6784-9ba0-4949-9b69-6c521ea0146e
+		sourceColumn: Metodo
+
+	column Resultado
+		dataType: int64
+		lineageTag: d154b349-fafd-4d80-a758-2010e6c07f46
+		sourceColumn: Resultado
+
+	partition Accumulate_Ej1_Suma = m
+		mode: import
+		queryGroup: 'List.Accumulate'
+		source =
+				let
+				    Montos = {120000, 45000, 78000, null, 150000, 32000, 91000, 56000},
+				    ConAccumulate = List.Accumulate(Montos, 0, (estado, actual) => estado + (actual ?? 0)),
+				    SinReemplazarNull = List.Accumulate(Montos, 0, (estado, actual) => estado + actual),
+				    ConListSum = List.Sum(Montos),
+				    Resultado = #table(
+				        type table [Metodo = text, Resultado = nullable Int64.Type],
+				        {
+				            {"List.Accumulate con ?? 0", ConAccumulate},
+				            {"List.Accumulate sin ?? 0", SinReemplazarNull},
+				            {"List.Sum", ConListSum}
+				        }
+				    )
+				in
+				    Resultado
+

@@ -1,0 +1,28 @@
+table Comp_RemoveItems
+	lineageTag: 88dd07ab-6cdf-47fb-9d92-cde7497e67c2
+
+	column Expresion
+		dataType: string
+		lineageTag: a5f68d2f-5f6f-43cc-92d9-6360304edfb9
+		sourceColumn: Expresion
+
+	column Resultado
+		dataType: string
+		lineageTag: 34778a6b-5a16-4e85-820e-1998c4d75ef3
+		sourceColumn: Resultado
+
+	partition Comp_RemoveItems = m
+		mode: import
+		queryGroup: Complementarias
+		source =
+				let
+				    T = (v) => if v = null then "null" else if v is list then "{" & Text.Combine(List.Transform(v, @T), ", ") & "}" else if v is text then """" & v & """" else if v is logical then (if v then "true" else "false") else Text.From(v),
+				    Montos = {120000, 45000, 78000, null, 150000, 32000, 91000, 56000},
+				    Clientes = {"Andes", "Sur", "Norte", "Pacífico", "Andes", "Sur", "Norte", "Pacífico"},
+				    Filas = {
+				        {"List.RemoveItems(Clientes, {""Sur"", ""Pacífico""})", List.RemoveItems(Clientes, {"Sur", "Pacífico"})}
+				    },
+				    Resultado = #table(type table [Expresion = text, Resultado = text], List.Transform(Filas, each {_{0}, T(_{1})}))
+				in
+				    Resultado
+

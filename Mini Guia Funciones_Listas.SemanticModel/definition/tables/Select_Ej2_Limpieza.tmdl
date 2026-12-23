@@ -1,0 +1,19 @@
+table Select_Ej2_Limpieza
+	lineageTag: 13dc4760-49fd-42b0-8bc7-b5f89411205c
+
+	column Cliente
+		dataType: string
+		lineageTag: 3284aed2-c790-400f-931b-ee65d94d0f74
+		sourceColumn: Cliente
+
+	partition Select_Ej2_Limpieza = m
+		mode: import
+		queryGroup: 'List.Select'
+		source =
+				let
+				    Datos = {"Andes", null, "", "Sur"},
+				    Limpios = List.Select(Datos, each _ <> null and _ <> ""),
+				    Resultado = Table.FromColumns({Limpios}, type table [Cliente = text])
+				in
+				    Resultado
+

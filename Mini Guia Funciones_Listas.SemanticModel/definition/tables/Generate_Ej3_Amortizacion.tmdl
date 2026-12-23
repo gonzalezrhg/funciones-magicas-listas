@@ -1,0 +1,54 @@
+table Generate_Ej3_Amortizacion
+	lineageTag: 0939c1d7-dd73-4aca-a5c5-13a9a4594acd
+
+	column Mes
+		dataType: int64
+		lineageTag: b1087eab-dd59-4568-a92f-b094cdd10d92
+		sourceColumn: Mes
+
+	column SaldoInicial
+		dataType: int64
+		lineageTag: 96b87ab2-a92f-4c68-bde7-6a6eb2be62b2
+		sourceColumn: SaldoInicial
+
+	column Interes
+		dataType: int64
+		lineageTag: dd077e9d-7e83-4ec0-b2ec-68f4568edf3c
+		sourceColumn: Interes
+
+	column Pago
+		dataType: int64
+		lineageTag: a15fec09-2f08-4fbf-b718-7bed53d222ec
+		sourceColumn: Pago
+
+	column SaldoFinal
+		dataType: int64
+		lineageTag: 29b6d92d-7339-4177-adff-98df15d199c8
+		sourceColumn: SaldoFinal
+
+	partition Generate_Ej3_Amortizacion = m
+		mode: import
+		queryGroup: 'List.Generate'
+		source =
+				let
+				    Credito = 120000,
+				    Tasa = 0.01,
+				    Cuota = 25000,
+				    Fila = (mes, saldo) =>
+				        let
+				            Interes = Number.Round(saldo * Tasa, 0),
+				            Pago = List.Min({Cuota, saldo + Interes})
+				        in
+				            [Mes = mes, SaldoInicial = saldo, Interes = Interes, Pago = Pago, SaldoFinal = saldo + Interes - Pago],
+				    Tabla = List.Generate(
+				        () => Fila(1, Credito),
+				        each [SaldoInicial] > 0,
+				        each Fila([Mes] + 1, [SaldoFinal])
+				    ),
+				    Resultado = Table.FromRecords(
+				        Tabla,
+				        type table [Mes = Int64.Type, SaldoInicial = Int64.Type, Interes = Int64.Type, Pago = Int64.Type, SaldoFinal = Int64.Type]
+				    )
+				in
+				    Resultado
+

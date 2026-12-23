@@ -1,0 +1,29 @@
+table Generadoras_Ej2_Febrero
+	lineageTag: c3ed890e-3ab2-4290-90cb-5b01ce32358c
+
+	column N
+		dataType: int64
+		lineageTag: 4ab5268e-25a1-4eb3-9164-e3160ba1ea41
+		sourceColumn: N
+
+	column Fecha
+		dataType: dateTime
+		lineageTag: 65a9406c-2d4d-41b9-a1cd-5d99460871ef
+		sourceColumn: Fecha
+
+	partition Generadoras_Ej2_Febrero = m
+		mode: import
+		queryGroup: 'List.Numbers_Dates'
+		source =
+				let
+				    Inicio = #date(2026, 2, 1),
+				    Fin = #date(2026, 2, 28),
+				    Cantidad = Duration.Days(Fin - Inicio) + 1,
+				    Dias = List.Dates(Inicio, Cantidad, #duration(1, 0, 0, 0)),
+				    Resultado = Table.FromColumns(
+				        {List.Numbers(1, Cantidad), Dias},
+				        type table [N = Int64.Type, Fecha = date]
+				    )
+				in
+				    Resultado
+

@@ -1,0 +1,53 @@
+table Sort_Ej3_DosCriterios
+	lineageTag: 14896d11-6d38-456d-8e4e-04af4dc00059
+
+	column IDPedido
+		dataType: int64
+		lineageTag: 3a9d0d3c-804d-426b-8fa1-26236bea264d
+		sourceColumn: IDPedido
+
+	column Cliente
+		dataType: string
+		lineageTag: 626f606e-e0b3-4475-9796-e08bfed5dd27
+		sourceColumn: Cliente
+
+	column Monto
+		dataType: int64
+		lineageTag: bb911543-41c0-4da8-a26b-3319b6183a31
+		sourceColumn: Monto
+
+	partition Sort_Ej3_DosCriterios = m
+		mode: import
+		queryGroup: 'List.Sort'
+		source =
+				let
+				    Pedidos = #table(
+				        type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type],
+				        {
+				            {1, "Andes", 120000},
+				            {2, "Sur", 45000},
+				            {3, "Norte", 78000},
+				            {4, "Pacífico", null},
+				            {5, "Andes", 150000},
+				            {6, "Sur", 32000},
+				            {7, "Norte", 91000},
+				            {8, "Pacífico", 56000}
+				        }
+				    ),
+				    Registros = Table.ToRecords(Pedidos),
+				    Ordenados = List.Sort(
+				        Registros,
+				        (x, y) =>
+				            let
+				                PorCliente = Value.Compare(x[Cliente], y[Cliente])
+				            in
+				                if PorCliente <> 0 then PorCliente
+				                else Value.Compare(y[Monto], x[Monto])
+				    ),
+				    Resultado = Table.FromRecords(
+				        Ordenados,
+				        type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type]
+				    )
+				in
+				    Resultado
+

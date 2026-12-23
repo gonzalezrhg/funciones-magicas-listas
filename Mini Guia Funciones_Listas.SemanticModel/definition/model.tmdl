@@ -1,0 +1,178 @@
+model Model
+	culture: es-ES
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-ES
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+/// Ejemplos de la guía List.Sum / List.Count / List.Max / List.Min
+queryGroup 'List.Sum_Count_Max_Min'
+
+	annotation PBI_QueryGroupOrder = 0
+
+/// Ejemplos de la guía List.Transform
+queryGroup 'List.Transform'
+
+	annotation PBI_QueryGroupOrder = 1
+
+/// Ejemplos de la guía List.Select
+queryGroup 'List.Select'
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup 'List.Contains'
+
+	annotation PBI_QueryGroupOrder = 3
+
+queryGroup 'List.PositionOf'
+
+	annotation PBI_QueryGroupOrder = 4
+
+queryGroup 'List.Zip'
+
+	annotation PBI_QueryGroupOrder = 5
+
+queryGroup 'List.Distinct'
+
+	annotation PBI_QueryGroupOrder = 6
+
+queryGroup 'List.Sort'
+
+	annotation PBI_QueryGroupOrder = 7
+
+queryGroup 'List.Difference_Intersect_Union'
+
+	annotation PBI_QueryGroupOrder = 8
+
+queryGroup 'List.Numbers_Dates'
+
+	annotation PBI_QueryGroupOrder = 9
+
+queryGroup 'List.Combine'
+
+	annotation PBI_QueryGroupOrder = 10
+
+queryGroup 'List.Accumulate'
+
+	annotation PBI_QueryGroupOrder = 11
+
+queryGroup 'List.Buffer'
+
+	annotation PBI_QueryGroupOrder = 12
+
+queryGroup 'List.TransformMany'
+
+	annotation PBI_QueryGroupOrder = 13
+
+queryGroup 'List.Generate'
+
+	annotation PBI_QueryGroupOrder = 14
+
+queryGroup Complementarias
+
+	annotation PBI_QueryGroupOrder = 15
+
+queryGroup 'Apéndice Criterios'
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
+
+annotation PBI_QueryOrder = ["Transform_Ej1_ConIVA","Transform_Ej2_Mayusculas","Transform_Ej2_Limpios","Transform_Ej3_Etiquetas","Transform_ExtraA_Meses","Transform_ExtraB_Anidado","Select_Ej1_Mayores","Select_Ej2_Limpieza","Select_Ej3_Pedidos","Select_ExtraA_Pares","Select_ExtraB_Condicion","Contains_Ej1_Existe","Contains_Ej2_Comparer","Contains_Ej3_Pedidos","Contains_ExtraA_Any","Contains_ExtraB_All","Montos","Pedidos","Agregacion_Ej1","Agregacion_Ej2","Agregacion_Ej3","Agregacion_ExtraA","Agregacion_ExtraB","PositionOf_Ej1_Posicion","PositionOf_Ej2_Ocurrencia","PositionOf_Ej3_Buscarv","PositionOf_ExtraA_Any","PositionOf_ExtraB_Maximo","Zip_Ej1_Pares","Zip_Ej2_FilasIrregulares","Zip_Ej3_Diferencias","Zip_ExtraA_Renombrar","Zip_ExtraB_Inverso","Distinct_Ej1_Clientes","Distinct_Ej2_Criterios","Distinct_Ej3_MayorPorCliente","Distinct_ExtraA_Duplicados","Distinct_ExtraB_Igualdad","Sort_Ej1_AscDesc","Sort_Ej2_Textos","Sort_Ej3_DosCriterios","Sort_ExtraA_Top3","Sort_ExtraB_Personalizado","Conjuntos_Ej1_Difference","Conjuntos_Ej2_IntersectUnion","Conjuntos_Ej3_Columnas","Conjuntos_ExtraA_Repeticiones","Conjuntos_ExtraB_Mayusculas","Generadoras_Ej1_Numeros","Generadoras_Ej2_Febrero","Generadoras_Ej3_Cuotas","Generadoras_ExtraA_DiasSinVentas","Generadoras_ExtraB_Decimales","Combine_Ej1_Encadenar","Combine_Ej2_NoEsUnion","Combine_Ej3_Etiquetas","Combine_ExtraA_UnNivel","Combine_ExtraB_TresFormas","Accumulate_Ej1_Suma","Accumulate_Ej2_TotalAcumulado","Accumulate_ExtraA_Registro","Accumulate_ExtraB_Columnas","Accumulate_Ej3_Reemplazos","Buffer_ExtraA_SinBuffer","Buffer_ExtraA_BufferFuera","Buffer_ExtraA_BufferDentro","Buffer_Ej1_MismoResultado","Buffer_Ej2_Estabilidad","Buffer_Ej3_Filtro","Buffer_ExtraB_TableBuffer","TransformMany_Ej1_Combinaciones","TransformMany_Ej2_Cuotas","TransformMany_Ej3_Vencimientos","TransformMany_ExtraA_PorDentro","TransformMany_ExtraB_Pares","Generate_Ej1_Contar","Generate_Ej2_Meta","Generate_Ej3_Amortizacion","Generate_ExtraA_Paginacion","Generate_ExtraB_Acumulado","Comp_Positions","Comp_Reverse","Comp_RemoveNulls_NonNullCount","Comp_RemoveItems","Comp_FirstN_LastN","Comp_Skip","Comp_Split","Comp_Median","Comp_Mode_Modes","Comp_First_Last","Comp_Repeat","Comp_MaxN_MinN","Comp_AnyTrue_AllTrue","Consulta1"]
+
+ref table Transform_Ej1_ConIVA
+ref table Transform_Ej2_Mayusculas
+ref table Transform_Ej2_Limpios
+ref table Transform_Ej3_Etiquetas
+ref table Transform_ExtraA_Meses
+ref table Transform_ExtraB_Anidado
+ref table Select_Ej1_Mayores
+ref table Select_Ej2_Limpieza
+ref table Select_Ej3_Pedidos
+ref table Select_ExtraA_Pares
+ref table Select_ExtraB_Condicion
+ref table Contains_Ej1_Existe
+ref table Contains_Ej2_Comparer
+ref table Contains_Ej3_Pedidos
+ref table Contains_ExtraA_Any
+ref table Contains_ExtraB_All
+ref table PositionOf_Ej1_Posicion
+ref table PositionOf_Ej2_Ocurrencia
+ref table PositionOf_Ej3_Buscarv
+ref table PositionOf_ExtraA_Any
+ref table PositionOf_ExtraB_Maximo
+ref table Zip_Ej1_Pares
+ref table Zip_Ej2_FilasIrregulares
+ref table Zip_Ej3_Diferencias
+ref table Zip_ExtraA_Renombrar
+ref table Zip_ExtraB_Inverso
+ref table Distinct_Ej1_Clientes
+ref table Distinct_Ej2_Criterios
+ref table Distinct_Ej3_MayorPorCliente
+ref table Distinct_ExtraA_Duplicados
+ref table Distinct_ExtraB_Igualdad
+ref table Sort_Ej1_AscDesc
+ref table Sort_Ej2_Textos
+ref table Sort_Ej3_DosCriterios
+ref table Sort_ExtraA_Top3
+ref table Sort_ExtraB_Personalizado
+ref table Conjuntos_Ej1_Difference
+ref table Conjuntos_Ej2_IntersectUnion
+ref table Conjuntos_Ej3_Columnas
+ref table Conjuntos_ExtraA_Repeticiones
+ref table Conjuntos_ExtraB_Mayusculas
+ref table Generadoras_Ej1_Numeros
+ref table Generadoras_Ej2_Febrero
+ref table Generadoras_Ej3_Cuotas
+ref table Generadoras_ExtraA_DiasSinVentas
+ref table Generadoras_ExtraB_Decimales
+ref table Combine_Ej1_Encadenar
+ref table Combine_Ej2_NoEsUnion
+ref table Combine_Ej3_Etiquetas
+ref table Combine_ExtraA_UnNivel
+ref table Combine_ExtraB_TresFormas
+ref table Accumulate_Ej1_Suma
+ref table Accumulate_Ej2_TotalAcumulado
+ref table Accumulate_ExtraA_Registro
+ref table Accumulate_ExtraB_Columnas
+ref table Accumulate_Ej3_Reemplazos
+ref table Buffer_ExtraA_SinBuffer
+ref table Buffer_ExtraA_BufferFuera
+ref table Buffer_ExtraA_BufferDentro
+ref table Buffer_Ej1_MismoResultado
+ref table Buffer_Ej2_Estabilidad
+ref table Buffer_Ej3_Filtro
+ref table Buffer_ExtraB_TableBuffer
+ref table TransformMany_Ej1_Combinaciones
+ref table TransformMany_Ej2_Cuotas
+ref table TransformMany_Ej3_Vencimientos
+ref table TransformMany_ExtraA_PorDentro
+ref table TransformMany_ExtraB_Pares
+ref table Generate_Ej1_Contar
+ref table Generate_Ej2_Meta
+ref table Generate_Ej3_Amortizacion
+ref table Generate_ExtraA_Paginacion
+ref table Generate_ExtraB_Acumulado
+ref table Comp_Positions
+ref table Comp_Reverse
+ref table Comp_RemoveNulls_NonNullCount
+ref table Comp_RemoveItems
+ref table Comp_FirstN_LastN
+ref table Comp_Skip
+ref table Comp_Split
+ref table Comp_Median
+ref table Comp_Mode_Modes
+ref table Comp_First_Last
+ref table Comp_Repeat
+ref table Comp_MaxN_MinN
+ref table Comp_AnyTrue_AllTrue
+ref table Apendice_Ej1
+ref table Apendice_Ej2
+ref table Apendice_Ej3
+ref table Apendice_Ej4
+ref table Generate_Fibonacci
+
+ref cultureInfo es-ES
+

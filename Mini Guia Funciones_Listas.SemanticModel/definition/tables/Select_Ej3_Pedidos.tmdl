@@ -1,0 +1,33 @@
+table Select_Ej3_Pedidos
+	lineageTag: 985142bf-35bd-4701-8efd-280bfa417375
+
+	column IDPedido
+		dataType: int64
+		lineageTag: 30375467-8662-4cf1-8cc1-8475d3c3d123
+		sourceColumn: IDPedido
+
+	column Cliente
+		dataType: string
+		lineageTag: 5bc1dff9-0ad7-42e4-b892-98b08b11e0a0
+		sourceColumn: Cliente
+
+	column Monto
+		dataType: int64
+		lineageTag: a0cdef90-c7eb-45f3-9699-558174c295fb
+		sourceColumn: Monto
+
+	partition Select_Ej3_Pedidos = m
+		mode: import
+		queryGroup: 'List.Select'
+		source =
+				let
+				    Pedidos = #table(
+				        type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type],
+				        {{1, "Andes", 120000}, {2, "Sur", 45000}, {3, "Norte", 78000}, {4, "Pacífico", null}, {5, "Andes", 150000}, {6, "Sur", 32000}, {7, "Norte", 91000}, {8, "Pacífico", 56000}}
+				    ),
+				    Registros = Table.ToRecords(Pedidos),
+				    Elegidos = List.Select(Registros, each [Cliente] = "Andes" or ([Monto] ?? 0) > 80000),
+				    Resultado = Table.FromRecords(Elegidos, type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type])
+				in
+				    Resultado
+

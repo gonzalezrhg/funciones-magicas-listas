@@ -1,0 +1,32 @@
+table Apendice_Ej4
+	lineageTag: 7c0927dd-dafe-4081-b510-a627c6215fc2
+
+	column Expresion
+		dataType: string
+		lineageTag: 7a4e0c83-e894-4194-bb57-49a957a8a2e3
+		sourceColumn: Expresion
+
+	column Resultado
+		dataType: string
+		lineageTag: 50114c70-efb7-4239-86b6-146f81e5f076
+		sourceColumn: Resultado
+
+	partition Apendice_Ej4 = m
+		mode: import
+		queryGroup: 'Apéndice Criterios'
+		source =
+				let
+				    Clientes = {"Andes", " Sur ", "Norte"},
+				    Iguales = (x, y) => Text.Trim(Text.Lower(x)) = Text.Trim(Text.Lower(y)),
+				    Mostrar = (r) => if r[HasError] then "Error: " & r[Error][Message] else Text.From(r[Value]),
+				    Pruebas = {
+				        {"List.Contains(Clientes, ""sur"")", try List.Contains(Clientes, "sur")},
+				        {"List.Contains(Clientes, ""sur"", Iguales)", try List.Contains(Clientes, "sur", Iguales)},
+				        {"List.PositionOf(Clientes, ""SUR"", Occurrence.First, Iguales)", try List.PositionOf(Clientes, "SUR", Occurrence.First, Iguales)},
+				        {"List.Difference(Clientes, {""sur""}, Iguales)", try Text.Combine(List.Difference(Clientes, {"sur"}, Iguales), ", ")},
+				        {"List.Difference(Clientes, {""sur""}, each Text.Trim(Text.Lower(_)))", try Text.Combine(List.Difference(Clientes, {"sur"}, each Text.Trim(Text.Lower(_))), ", ")}
+				    },
+				    Resultado = #table(type table [Expresion = text, Resultado = text], List.Transform(Pruebas, each {_{0}, Mostrar(_{1})}))
+				in
+				    Resultado
+

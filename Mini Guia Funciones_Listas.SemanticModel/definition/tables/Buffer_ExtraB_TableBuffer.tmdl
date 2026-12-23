@@ -1,0 +1,56 @@
+table Buffer_ExtraB_TableBuffer
+	lineageTag: 69b79b13-6f4d-41e5-bafe-76c72ccafe0e
+
+	column IDPedido
+		dataType: int64
+		lineageTag: 12acedf7-ee30-4f55-8cce-b5fd1129451d
+		sourceColumn: IDPedido
+
+	column Cliente
+		dataType: string
+		lineageTag: 6b4a41fc-35f6-4e8a-b93c-4b15c3b68221
+		sourceColumn: Cliente
+
+	column Monto
+		dataType: int64
+		lineageTag: c470b0d7-6bc7-4759-b8a7-f0c268978cdd
+		sourceColumn: Monto
+
+	column Zona
+		dataType: string
+		lineageTag: 3b8111eb-5e84-4dde-ada8-818702f86913
+		sourceColumn: Zona
+
+	partition Buffer_ExtraB_TableBuffer = m
+		mode: import
+		queryGroup: 'List.Buffer'
+		source =
+				let
+				    Pedidos = #table(
+				        type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type],
+				        {
+				            {1, "Andes", 120000},
+				            {2, "Sur", 45000},
+				            {3, "Norte", 78000},
+				            {4, "Pacífico", null},
+				            {5, "Andes", 150000},
+				            {6, "Sur", 32000},
+				            {7, "Norte", 91000},
+				            {8, "Pacífico", 56000}
+				        }
+				    ),
+				    Zonas = Table.Buffer(
+				        #table(
+				            type table [Cliente = text, Zona = text],
+				            {{"Andes", "Centro"}, {"Sur", "Sur"}, {"Norte", "Norte"}, {"Pacífico", "Costa"}}
+				        )
+				    ),
+				    ConZona = Table.AddColumn(
+				        Pedidos,
+				        "Zona",
+				        each Zonas{[Cliente = [Cliente]]}?[Zona],
+				        type text
+				    )
+				in
+				    ConZona
+

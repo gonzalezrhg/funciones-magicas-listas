@@ -1,0 +1,33 @@
+table Conjuntos_Ej1_Difference
+	lineageTag: a658d3fc-f0c0-4484-aba1-d2969801698d
+
+	column Operacion
+		dataType: string
+		lineageTag: 9f2b117a-a157-40e4-8f82-13c135226a75
+		sourceColumn: Operacion
+
+	column Resultado
+		dataType: string
+		lineageTag: 443b4d1a-8b70-42ee-953f-0c7230188171
+		sourceColumn: Resultado
+
+	partition Conjuntos_Ej1_Difference = m
+		mode: import
+		queryGroup: 'List.Difference_Intersect_Union'
+		source =
+				let
+				    Marzo = {"Andes", "Sur", "Norte", "Pacífico"},
+				    Abril = {"Sur", "Pacífico", "Atacama", "Maule"},
+				    DejaronDeComprar = List.Difference(Marzo, Abril),
+				    Nuevos = List.Difference(Abril, Marzo),
+				    Txt = (l) => "{" & Text.Combine(List.Transform(l, each """" & _ & """"), ", ") & "}",
+				    Resultado = #table(
+				        type table [Operacion = text, Resultado = text],
+				        {
+				            {"List.Difference(Marzo, Abril)", Txt(DejaronDeComprar)},
+				            {"List.Difference(Abril, Marzo)", Txt(Nuevos)}
+				        }
+				    )
+				in
+				    Resultado
+

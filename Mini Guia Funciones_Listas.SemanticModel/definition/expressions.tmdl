@@ -1,0 +1,96 @@
+expression Montos =
+		let
+		    Montos = {120000, 45000, 78000, null, 150000, 32000, 91000, 56000}
+		in
+		    Montos
+	lineageTag: abe7e972-74ab-44bf-b688-e382469b1f2a
+	queryGroup: 'List.Sum_Count_Max_Min'
+
+expression Pedidos =
+		let
+		    Pedidos = #table(
+		        type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type],
+		        {
+		            {1, "Andes", 120000},
+		            {2, "Sur", 45000},
+		            {3, "Norte", 78000},
+		            {4, "Pacífico", null},
+		            {5, "Andes", 150000},
+		            {6, "Sur", 32000},
+		            {7, "Norte", 91000},
+		            {8, "Pacífico", 56000}
+		        }
+		    )
+		in
+		    Pedidos
+	lineageTag: da87876f-7258-491b-9dea-bfb3f4a5007f
+	queryGroup: 'List.Sum_Count_Max_Min'
+
+expression Agregacion_Ej1 =
+		[
+		    Total = List.Sum(Montos),
+		    Cantidad = List.Count(Montos),
+		    Mayor = List.Max(Montos),
+		    Menor = List.Min(Montos),
+		    Promedio = List.Average(Montos)
+		]
+	lineageTag: 2cfb1479-d3bd-4b24-aabb-cdfaa7899d29
+	queryGroup: 'List.Sum_Count_Max_Min'
+
+expression Agregacion_Ej2 =
+		let
+		    Grandes = List.Select(Montos, each _ <> null and _ > 500000)
+		in
+		    [
+		        Suma = List.Sum(Grandes),
+		        SumaCero = List.Sum(Grandes) ?? 0,
+		        Cantidad = List.Count(Grandes),
+		        MayorSinDefecto = List.Max(Grandes),
+		        MayorConDefecto = List.Max(Grandes, 0),
+		        MenorConDefecto = List.Min(Grandes, 0),
+		        Promedio = List.Average(Grandes)
+		    ]
+	lineageTag: 9aa64f5a-ee75-4d11-b7b8-f67578b7879b
+	queryGroup: 'List.Sum_Count_Max_Min'
+
+expression Agregacion_Ej3 =
+		let
+		    Registros = Table.ToRecords(Pedidos),
+		    Mayor = List.Max(Registros, null, each [Monto]),
+		    Menor = List.Min(Registros, null, each [Monto] ?? #infinity)
+		in
+		    [ClienteMayor = Mayor[Cliente], ClienteMenor = Menor[Cliente]]
+	lineageTag: 06228b52-589e-40c4-8277-c68037089c21
+	queryGroup: 'List.Sum_Count_Max_Min'
+
+expression Agregacion_ExtraA =
+		let
+		    Precios = {0.1, 0.2}
+		in
+		    [
+		        Doble = List.Sum(Precios),
+		        Decimal = List.Sum(Precios, Precision.Decimal)
+		    ]
+	lineageTag: b3ed5925-0ab0-46bd-b59f-f55a99a1ace2
+	queryGroup: 'List.Sum_Count_Max_Min'
+
+expression Agregacion_ExtraB =
+		let
+		    Frutas = {"manzana", "Pera", "naranja", "Banana"}
+		in
+		    [
+		        MayorOrdinal = List.Max(Frutas),
+		        MayorSinMayusculas = List.Max(Frutas, null, Comparer.OrdinalIgnoreCase),
+		        MenorOrdinal = List.Min(Frutas),
+		        MenorSinMayusculas = List.Min(Frutas, null, Comparer.OrdinalIgnoreCase)
+		    ]
+	lineageTag: 7e6fc8f8-a1e0-4c77-9550-80b6e0a3ae97
+	queryGroup: 'List.Sum_Count_Max_Min'
+
+expression Consulta1 =
+		let
+		  Origen = List.Average({#date(2026,1,1), #date(2026,2,15)})
+		in
+		  Origen
+	lineageTag: d88d076e-2b7c-4229-8f09-2181277ffc93
+

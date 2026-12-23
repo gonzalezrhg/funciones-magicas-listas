@@ -1,0 +1,48 @@
+table PositionOf_ExtraB_Maximo
+	lineageTag: 5c2a59dc-b9a2-4d9e-8e83-c077eb64daf1
+
+	column MontoMayor
+		dataType: int64
+		lineageTag: a9e83e2a-4aac-4eb6-8a56-822062e1ca37
+		sourceColumn: MontoMayor
+
+	column Posicion
+		dataType: int64
+		lineageTag: d4163b40-36af-4fd7-81b2-2cf65e70f047
+		sourceColumn: Posicion
+
+	column Cliente
+		dataType: string
+		lineageTag: f5e36a91-8a7f-4007-aa10-333f18a9b369
+		sourceColumn: Cliente
+
+	partition PositionOf_ExtraB_Maximo = m
+		mode: import
+		queryGroup: 'List.PositionOf'
+		source =
+				let
+				    Pedidos = #table(
+				        type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type],
+				        {
+				            {1, "Andes", 120000},
+				            {2, "Sur", 45000},
+				            {3, "Norte", 78000},
+				            {4, "Pacífico", null},
+				            {5, "Andes", 150000},
+				            {6, "Sur", 32000},
+				            {7, "Norte", 91000},
+				            {8, "Pacífico", 56000}
+				        }
+				    ),
+				    Clientes = Pedidos[Cliente],
+				    Montos = Pedidos[Monto],
+				    Mayor = List.Max(Montos),
+				    Posicion = List.PositionOf(Montos, Mayor),
+				    Cliente = Clientes{Posicion},
+				    Resultado = #table(
+				        type table [MontoMayor = Int64.Type, Posicion = Int64.Type, Cliente = text],
+				        {{Mayor, Posicion, Cliente}}
+				    )
+				in
+				    Resultado
+

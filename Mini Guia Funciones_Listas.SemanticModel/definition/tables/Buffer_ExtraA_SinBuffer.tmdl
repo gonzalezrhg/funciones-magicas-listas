@@ -1,0 +1,32 @@
+table Buffer_ExtraA_SinBuffer
+	lineageTag: 5e0d17ad-49ef-41d9-abd4-09291c1bea3e
+
+	column Variante
+		dataType: string
+		lineageTag: d34c8f9b-c243-41e5-9885-f02d1507a6c0
+		sourceColumn: Variante
+
+	column Filas
+		dataType: int64
+		lineageTag: bb5d81b6-8159-4eed-aa8c-18ff04d84b02
+		sourceColumn: Filas
+
+	partition Buffer_ExtraA_SinBuffer = m
+		mode: import
+		queryGroup: 'List.Buffer'
+		source =
+				let
+				    TablaClientes = Table.AddColumn(
+				        Table.FromColumns({List.Numbers(1, 1000)}, type table [N = Int64.Type]),
+				        "Cliente", each "C" & Text.PadStart(Text.From([N] * 2), 5, "0"), type text
+				    ),
+				    Pedidos = Table.AddColumn(
+				        Table.FromColumns({List.Numbers(1, 10000)}, type table [ID = Int64.Type]),
+				        "Cliente", each "C" & Text.PadStart(Text.From(Number.Mod([ID], 2000)), 5, "0"), type text
+				    ),
+				    Activos = TablaClientes[Cliente],
+				    Filtrados = Table.SelectRows(Pedidos, each List.Contains(Activos, [Cliente])),
+				    Resultado = #table(type table [Variante = text, Filas = Int64.Type], {{"Sin buffer", Table.RowCount(Filtrados)}})
+				in
+				    Resultado
+

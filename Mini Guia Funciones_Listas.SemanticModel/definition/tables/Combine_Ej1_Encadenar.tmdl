@@ -1,0 +1,32 @@
+table Combine_Ej1_Encadenar
+	lineageTag: 5a193c3f-7107-45f6-990a-f1b32cd543a6
+
+	column Posicion
+		dataType: int64
+		lineageTag: 5385c891-28c6-417c-815a-391c53c2cecc
+		sourceColumn: Posicion
+
+	column ConCombine
+		dataType: int64
+		lineageTag: d7c2ee50-6612-4a31-b292-c692880ba601
+		sourceColumn: ConCombine
+
+	column ConOperador
+		dataType: int64
+		lineageTag: 744fbf6c-4b2f-473e-83bc-b718b54aebd4
+		sourceColumn: ConOperador
+
+	partition Combine_Ej1_Encadenar = m
+		mode: import
+		queryGroup: 'List.Combine'
+		source =
+				let
+				    ConCombine = List.Combine({{1, 2}, {3}, {4, 5}}),
+				    ConOperador = {1, 2} & {3} & {4, 5},
+				    Resultado = Table.FromColumns(
+				        {List.Positions(ConCombine), ConCombine, ConOperador},
+				        type table [Posicion = Int64.Type, ConCombine = Int64.Type, ConOperador = Int64.Type]
+				    )
+				in
+				    Resultado
+

@@ -1,0 +1,34 @@
+table TransformMany_Ej1_Combinaciones
+	lineageTag: 1bdfa8c9-0181-49ab-bd22-826988673d12
+
+	column Talla
+		dataType: string
+		lineageTag: c7a9bb86-c6de-480b-a911-4b2afbcd3b95
+		sourceColumn: Talla
+
+	column Color
+		dataType: string
+		lineageTag: 50ff835e-7452-4a8e-b477-17aa1f39d678
+		sourceColumn: Color
+
+	column Combinacion
+		dataType: string
+		lineageTag: b80d0ffb-5fa1-4b58-b547-1b125122bee7
+		sourceColumn: Combinacion
+
+	partition TransformMany_Ej1_Combinaciones = m
+		mode: import
+		queryGroup: 'List.TransformMany'
+		source =
+				let
+				    Tallas = {"S", "M", "L"},
+				    Colores = {"Rojo", "Azul"},
+				    Combinaciones = List.TransformMany(
+				        Tallas,
+				        each Colores,
+				        (talla, color) => [Talla = talla, Color = color, Combinacion = talla & "-" & color]
+				    ),
+				    Resultado = Table.FromRecords(Combinaciones, type table [Talla = text, Color = text, Combinacion = text])
+				in
+				    Resultado
+

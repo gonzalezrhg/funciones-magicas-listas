@@ -1,0 +1,45 @@
+table PositionOf_ExtraA_Any
+	lineageTag: b7e93855-f1a8-4988-acc1-fc192d298e8a
+
+	column Ocurrencia
+		dataType: string
+		lineageTag: 7b078ac8-2988-4b78-a8c8-f3bd34a2f9a5
+		sourceColumn: Ocurrencia
+
+	column Resultado
+		dataType: string
+		lineageTag: 3cdba1e7-329f-4c90-97d2-e51a3b802fd5
+		sourceColumn: Resultado
+
+	partition PositionOf_ExtraA_Any = m
+		mode: import
+		queryGroup: 'List.PositionOf'
+		source =
+				let
+				    Pedidos = #table(
+				        type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type],
+				        {
+				            {1, "Andes", 120000},
+				            {2, "Sur", 45000},
+				            {3, "Norte", 78000},
+				            {4, "Pacífico", null},
+				            {5, "Andes", 150000},
+				            {6, "Sur", 32000},
+				            {7, "Norte", 91000},
+				            {8, "Pacífico", 56000}
+				        }
+				    ),
+				    Clientes = Pedidos[Cliente],
+				    Primera = List.PositionOfAny(Clientes, {"Norte", "Sur"}),
+				    Todas = List.PositionOfAny(Clientes, {"Norte", "Sur"}, Occurrence.All),
+				    Txt = (l) => "{" & Text.Combine(List.Transform(l, Text.From), ", ") & "}",
+				    Resultado = #table(
+				        type table [Ocurrencia = text, Resultado = text],
+				        {
+				            {"Occurrence.First", Text.From(Primera)},
+				            {"Occurrence.All", Txt(Todas)}
+				        }
+				    )
+				in
+				    Resultado
+

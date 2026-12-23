@@ -1,0 +1,31 @@
+table Conjuntos_ExtraB_Mayusculas
+	lineageTag: 7ec50bde-76a8-495f-adb9-0449d55ad618
+
+	column Criterio
+		dataType: string
+		lineageTag: 70bffcd4-998c-40ba-8cf4-526d5844b2d0
+		sourceColumn: Criterio
+
+	column Resultado
+		dataType: string
+		lineageTag: 01ca4247-f423-4f58-91f7-f474a7903e42
+		sourceColumn: Resultado
+
+	partition Conjuntos_ExtraB_Mayusculas = m
+		mode: import
+		queryGroup: 'List.Difference_Intersect_Union'
+		source =
+				let
+				    Lista1 = {"ANDES", "Sur"},
+				    Lista2 = {"andes"},
+				    Txt = (l) => "{" & Text.Combine(List.Transform(l, each """" & _ & """"), ", ") & "}",
+				    Resultado = #table(
+				        type table [Criterio = text, Resultado = text],
+				        {
+				            {"Sin criterio", Txt(List.Difference(Lista1, Lista2))},
+				            {"Comparer.OrdinalIgnoreCase", Txt(List.Difference(Lista1, Lista2, Comparer.OrdinalIgnoreCase))}
+				        }
+				    )
+				in
+				    Resultado
+

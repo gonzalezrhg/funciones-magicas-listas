@@ -1,0 +1,43 @@
+table Generadoras_Ej3_Cuotas
+	lineageTag: 04f008be-dc6d-4973-b322-dc106034fa63
+
+	column Cuota
+		dataType: int64
+		lineageTag: d46ac7f0-4abc-4954-a655-c266ba1fc0c3
+		sourceColumn: Cuota
+
+	column Vencimiento
+		dataType: dateTime
+		lineageTag: 25b57f81-da06-4246-b9a2-e8f52bd41b6d
+		sourceColumn: Vencimiento
+
+	column Monto
+		dataType: int64
+		lineageTag: a0d1379c-30ab-4824-ba5e-9c09f34df0d5
+		sourceColumn: Monto
+
+	column Cada30Dias
+		dataType: dateTime
+		lineageTag: 9d3e122d-72b7-4943-afc2-298eba8fe251
+		sourceColumn: Cada30Dias
+
+	partition Generadoras_Ej3_Cuotas = m
+		mode: import
+		queryGroup: 'List.Numbers_Dates'
+		source =
+				let
+				    Inicio = #date(2026, 1, 31),
+				    Cuotas = 6,
+				    Credito = 120000,
+				    Vencimientos = List.Transform(
+				        List.Numbers(0, Cuotas),
+				        each Date.AddMonths(Inicio, _)
+				    ),
+				    Cada30Dias = List.Dates(Inicio, Cuotas, #duration(30, 0, 0, 0)),
+				    Resultado = Table.FromColumns(
+				        {List.Numbers(1, Cuotas), Vencimientos, List.Repeat({Credito / Cuotas}, Cuotas), Cada30Dias},
+				        type table [Cuota = Int64.Type, Vencimiento = date, Monto = Int64.Type, Cada30Dias = date]
+				    )
+				in
+				    Resultado
+

@@ -1,0 +1,42 @@
+table Zip_Ej1_Pares
+	lineageTag: a26cac23-6848-4c05-a884-0776b863e25c
+
+	column IDPedido
+		dataType: int64
+		lineageTag: dd7f3a9e-b734-44cc-a9e1-25b4420cb4d6
+		sourceColumn: IDPedido
+
+	column Cliente
+		dataType: string
+		lineageTag: 1a82076c-e870-4eaf-a12c-06ebfe9145ff
+		sourceColumn: Cliente
+
+	column Par
+		dataType: string
+		lineageTag: 7df39353-4d37-4ed6-89c9-b85e96988a32
+		sourceColumn: Par
+
+	partition Zip_Ej1_Pares = m
+		mode: import
+		queryGroup: 'List.Zip'
+		source =
+				let
+				    Pedidos = #table(
+				        type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type],
+				        {
+				            {1, "Andes", 120000},
+				            {2, "Sur", 45000},
+				            {3, "Norte", 78000},
+				            {4, "Pacífico", null},
+				            {5, "Andes", 150000},
+				            {6, "Sur", 32000},
+				            {7, "Norte", 91000},
+				            {8, "Pacífico", 56000}
+				        }
+				    ),
+				    Pares = List.Zip({Pedidos[IDPedido], Pedidos[Cliente]}),
+				    Tabla = Table.FromRows(Pares, type table [IDPedido = Int64.Type, Cliente = text]),
+				    Resultado = Table.AddColumn(Tabla, "Par", each "{" & Text.From([IDPedido]) & ", """ & [Cliente] & """}", type text)
+				in
+				    Resultado
+

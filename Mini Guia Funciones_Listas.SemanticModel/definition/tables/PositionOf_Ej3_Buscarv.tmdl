@@ -1,0 +1,41 @@
+table PositionOf_Ej3_Buscarv
+	lineageTag: f83208c4-b1e7-4093-8838-c2a4c5465463
+
+	column Buscado
+		dataType: string
+		lineageTag: 8d08c7c9-810f-4487-8471-d55ce5f7492e
+		sourceColumn: Buscado
+
+	column Posicion
+		dataType: int64
+		lineageTag: ea7c4152-8343-4340-9fd0-3a7ddf7de260
+		sourceColumn: Posicion
+
+	column Nombre
+		dataType: string
+		lineageTag: 27ad9a17-50f8-4f3b-bd63-dd5840b9d0f9
+		sourceColumn: Nombre
+
+	partition PositionOf_Ej3_Buscarv = m
+		mode: import
+		queryGroup: 'List.PositionOf'
+		source =
+				let
+				    Codigos = {"P01", "P02", "P03", "P04"},
+				    Nombres = {"Cuaderno", "Lápiz", "Goma", "Regla"},
+				    Buscados = {"p02", "P04", "P09"},
+				    Posiciones = List.Transform(
+				        Buscados,
+				        each List.PositionOf(Codigos, _, Occurrence.First, Comparer.OrdinalIgnoreCase)
+				    ),
+				    Encontrados = List.Transform(
+				        Posiciones,
+				        each if _ = -1 then "No encontrado" else Nombres{_}
+				    ),
+				    Resultado = Table.FromColumns(
+				        {Buscados, Posiciones, Encontrados},
+				        type table [Buscado = text, Posicion = Int64.Type, Nombre = text]
+				    )
+				in
+				    Resultado
+

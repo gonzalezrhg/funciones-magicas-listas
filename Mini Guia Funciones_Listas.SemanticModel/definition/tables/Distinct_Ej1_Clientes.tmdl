@@ -1,0 +1,40 @@
+table Distinct_Ej1_Clientes
+	lineageTag: ab8bcfd0-dbce-41b8-973f-03bebfaaaced
+
+	column Cliente
+		dataType: string
+		lineageTag: b8fa2e71-6054-4899-a687-1687c1b7ec88
+		sourceColumn: Cliente
+
+	column Cantidad
+		dataType: int64
+		lineageTag: f66f2234-d7cc-428f-8eac-b0f6fdb69b62
+		sourceColumn: Cantidad
+
+	partition Distinct_Ej1_Clientes = m
+		mode: import
+		queryGroup: 'List.Distinct'
+		source =
+				let
+				    Pedidos = #table(
+				        type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type],
+				        {
+				            {1, "Andes", 120000},
+				            {2, "Sur", 45000},
+				            {3, "Norte", 78000},
+				            {4, "Pacífico", null},
+				            {5, "Andes", 150000},
+				            {6, "Sur", 32000},
+				            {7, "Norte", 91000},
+				            {8, "Pacífico", 56000}
+				        }
+				    ),
+				    Unicos = List.Distinct(Pedidos[Cliente]),
+				    Cantidad = List.Count(Unicos),
+				    Resultado = Table.FromColumns(
+				        {Unicos, List.Repeat({Cantidad}, Cantidad)},
+				        type table [Cliente = text, Cantidad = Int64.Type]
+				    )
+				in
+				    Resultado
+

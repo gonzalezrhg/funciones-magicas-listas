@@ -1,0 +1,24 @@
+table Transform_Ej1_ConIVA
+	lineageTag: cbbc4802-14a9-48e9-a4c7-9f740122ed07
+
+	column Monto
+		dataType: int64
+		lineageTag: 2d986990-97ad-428b-9438-fcde9e2cef98
+		sourceColumn: Monto
+
+	column ConIVA
+		dataType: int64
+		lineageTag: 2062a383-c55a-4d37-becc-700d9592903f
+		sourceColumn: ConIVA
+
+	partition Transform_Ej1_ConIVA = m
+		mode: import
+		queryGroup: 'List.Transform'
+		source =
+				let
+				    Montos = {120000, 45000, 78000, null, 150000, 32000, 91000, 56000},
+				    ConIVA = List.Transform(Montos, each Number.Round(_ * 1.19, 0)),
+				    Resultado = Table.FromColumns({Montos, ConIVA}, type table [Monto = nullable Int64.Type, ConIVA = nullable Int64.Type])
+				in
+				    Resultado
+

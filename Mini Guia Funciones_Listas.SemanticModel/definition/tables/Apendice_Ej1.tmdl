@@ -1,0 +1,38 @@
+table Apendice_Ej1
+	lineageTag: 216d9668-907c-4f54-9ed3-1849195dc530
+
+	column Original
+		dataType: string
+		lineageTag: a3eb4665-9df7-4a7c-ba4c-72b90b38363d
+		sourceColumn: Original
+
+	column Ordinal
+		dataType: string
+		lineageTag: c30cdeda-ffc2-4a33-94bc-621f8ab0de02
+		sourceColumn: Ordinal
+
+	column IgnorarMayusculas
+		dataType: string
+		lineageTag: 4c66ac22-128c-4f7a-bec7-667bb515c26e
+		sourceColumn: IgnorarMayusculas
+
+	column Espanol
+		dataType: string
+		lineageTag: 82dfb8ea-fd1a-4655-8045-4d5784da7295
+		sourceColumn: Espanol
+
+	partition Apendice_Ej1 = m
+		mode: import
+		queryGroup: 'Apéndice Criterios'
+		source =
+				let
+				    Palabras = {"banana", "Árbol", "avión", "Zorro", "ñandú", "nube"},
+				    Ordinal = List.Sort(Palabras),
+				    IgnorarMayusculas = List.Sort(Palabras, Comparer.OrdinalIgnoreCase),
+				    Espanol = List.Sort(Palabras, Comparer.FromCulture("es-CL", true)),
+				    Resultado = Table.FromColumns(
+				        {Palabras, Ordinal, IgnorarMayusculas, Espanol},
+				        type table [Original = text, Ordinal = text, IgnorarMayusculas = text, Espanol = text])
+				in
+				    Resultado
+

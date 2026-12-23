@@ -1,0 +1,42 @@
+table Zip_ExtraA_Renombrar
+	lineageTag: e9475cb1-4160-4e00-ae38-8bdb19f3a2af
+
+	column 'N° Pedido'
+		dataType: int64
+		lineageTag: 8e65a981-457a-48be-bb0e-e30888435af8
+		sourceColumn: N° Pedido
+
+	column 'Nombre Cliente'
+		dataType: string
+		lineageTag: 78a4480a-dbb2-4b0e-b2c4-f945497476ef
+		sourceColumn: Nombre Cliente
+
+	column 'Monto CLP'
+		dataType: int64
+		lineageTag: 70a498d8-797b-48ee-933e-da73f806c992
+		sourceColumn: Monto CLP
+
+	partition Zip_ExtraA_Renombrar = m
+		mode: import
+		queryGroup: 'List.Zip'
+		source =
+				let
+				    Pedidos = #table(
+				        type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type],
+				        {
+				            {1, "Andes", 120000},
+				            {2, "Sur", 45000},
+				            {3, "Norte", 78000},
+				            {4, "Pacífico", null},
+				            {5, "Andes", 150000},
+				            {6, "Sur", 32000},
+				            {7, "Norte", 91000},
+				            {8, "Pacífico", 56000}
+				        }
+				    ),
+				    NuevosNombres = {"N° Pedido", "Nombre Cliente", "Monto CLP"},
+				    Pares = List.Zip({Table.ColumnNames(Pedidos), NuevosNombres}),
+				    Resultado = Table.RenameColumns(Pedidos, Pares)
+				in
+				    Resultado
+

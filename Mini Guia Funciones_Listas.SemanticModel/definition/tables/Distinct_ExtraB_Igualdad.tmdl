@@ -1,0 +1,30 @@
+table Distinct_ExtraB_Igualdad
+	lineageTag: e8dafb89-b878-4ddd-8182-20ccd4416fbc
+
+	column Valor
+		dataType: string
+		lineageTag: 4de6f77a-6183-4e32-a05c-2c3f12dbef15
+		sourceColumn: Valor
+
+	column Tipo
+		dataType: string
+		lineageTag: e7372572-2b41-4d74-8e06-2a2f4476169f
+		sourceColumn: Tipo
+
+	partition Distinct_ExtraB_Igualdad = m
+		mode: import
+		queryGroup: 'List.Distinct'
+		source =
+				let
+				    Valores = {1, "1", null, null, 1.0},
+				    Unicos = List.Distinct(Valores),
+				    Resultado = Table.FromColumns(
+				        {
+				            List.Transform(Unicos, each if _ = null then "null" else if _ is text then """" & _ & """" else Text.From(_)),
+				            List.Transform(Unicos, each if _ = null then "null" else if _ is text then "text" else "number")
+				        },
+				        type table [Valor = text, Tipo = text]
+				    )
+				in
+				    Resultado
+

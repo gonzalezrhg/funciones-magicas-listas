@@ -1,0 +1,39 @@
+table Distinct_Ej2_Criterios
+	lineageTag: 3a49c017-987d-45a2-b8c4-4d1c0155d061
+
+	column Criterio
+		dataType: string
+		lineageTag: d50fe6d3-3467-4b48-9cd0-bcba663320d2
+		sourceColumn: Criterio
+
+	column Resultado
+		dataType: string
+		lineageTag: 379e2ea4-0405-4cd1-a8f1-f4934af686e0
+		sourceColumn: Resultado
+
+	column Elementos
+		dataType: int64
+		lineageTag: 00c006f2-828c-4166-8bd7-197d7c0b55eb
+		sourceColumn: Elementos
+
+	partition Distinct_Ej2_Criterios = m
+		mode: import
+		queryGroup: 'List.Distinct'
+		source =
+				let
+				    Clientes = {"Andes", "ANDES", "andes ", "Sur"},
+				    SinCriterio = List.Distinct(Clientes),
+				    IgnorandoMayusculas = List.Distinct(Clientes, Comparer.OrdinalIgnoreCase),
+				    PorClave = List.Distinct(Clientes, each Text.Upper(Text.Trim(_))),
+				    Txt = (l) => "{" & Text.Combine(List.Transform(l, each """" & _ & """"), ", ") & "}",
+				    Resultado = #table(
+				        type table [Criterio = text, Resultado = text, Elementos = Int64.Type],
+				        {
+				            {"Sin criterio", Txt(SinCriterio), List.Count(SinCriterio)},
+				            {"Comparer.OrdinalIgnoreCase", Txt(IgnorandoMayusculas), List.Count(IgnorandoMayusculas)},
+				            {"each Text.Upper(Text.Trim(_))", Txt(PorClave), List.Count(PorClave)}
+				        }
+				    )
+				in
+				    Resultado
+

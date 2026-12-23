@@ -1,0 +1,41 @@
+table Generadoras_ExtraB_Decimales
+	lineageTag: a79ba3a7-b326-4978-8dda-ed167db96da1
+
+	column Posicion
+		dataType: int64
+		lineageTag: 06958ef3-e11c-4a10-8647-95a054d9a017
+		sourceColumn: Posicion
+
+	column ValorExacto
+		dataType: string
+		lineageTag: 4456e180-165b-455c-b7cc-27a7f2b4fe5f
+		sourceColumn: ValorExacto
+
+	column Redondeado
+		dataType: double
+		lineageTag: e071dd30-4c31-435e-9157-6ade78fd21e4
+		sourceColumn: Redondeado
+
+	column IgualAlRedondeado
+		dataType: string
+		lineageTag: 96fd2a13-ffb9-4635-be5e-24a0cd63dcdc
+		sourceColumn: IgualAlRedondeado
+
+	partition Generadoras_ExtraB_Decimales = m
+		mode: import
+		queryGroup: 'List.Numbers_Dates'
+		source =
+				let
+				    Valores = List.Numbers(0, 4, 0.1),
+				    Resultado = Table.FromColumns(
+				        {
+				            List.Numbers(0, 4),
+				            List.Transform(Valores, each Number.ToText(_, "R", "en-US")),
+				            List.Transform(Valores, each Number.Round(_, 1)),
+				            List.Transform(Valores, each Text.From(_ = Number.Round(_, 1)))
+				        },
+				        type table [Posicion = Int64.Type, ValorExacto = text, Redondeado = number, IgualAlRedondeado = text]
+				    )
+				in
+				    Resultado
+

@@ -1,0 +1,38 @@
+table PositionOf_Ej1_Posicion
+	lineageTag: 3432d899-8737-4e31-8ef0-0bb986494c82
+
+	column Buscado
+		dataType: string
+		lineageTag: 0f323397-2d6a-468c-95ac-b424feeb91f7
+		sourceColumn: Buscado
+
+	column Posicion
+		dataType: int64
+		lineageTag: 30f10de4-7ad1-4656-8a12-d54dce61d03f
+		sourceColumn: Posicion
+
+	partition PositionOf_Ej1_Posicion = m
+		mode: import
+		queryGroup: 'List.PositionOf'
+		source =
+				let
+				    Pedidos = #table(
+				        type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type],
+				        {
+				            {1, "Andes", 120000},
+				            {2, "Sur", 45000},
+				            {3, "Norte", 78000},
+				            {4, "Pacífico", null},
+				            {5, "Andes", 150000},
+				            {6, "Sur", 32000},
+				            {7, "Norte", 91000},
+				            {8, "Pacífico", 56000}
+				        }
+				    ),
+				    Clientes = Pedidos[Cliente],
+				    Buscados = {"Norte", "Atacama"},
+				    Posiciones = List.Transform(Buscados, each List.PositionOf(Clientes, _)),
+				    Resultado = Table.FromColumns({Buscados, Posiciones}, type table [Buscado = text, Posicion = Int64.Type])
+				in
+				    Resultado
+

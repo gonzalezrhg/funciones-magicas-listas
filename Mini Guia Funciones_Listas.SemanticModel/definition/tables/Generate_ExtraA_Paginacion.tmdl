@@ -1,0 +1,26 @@
+table Generate_ExtraA_Paginacion
+	lineageTag: 953384d8-0fe7-46cf-ada8-2adb576f8421
+
+	column Registro
+		dataType: string
+		lineageTag: ed21c531-ce0f-406f-b23e-1639207b7d5b
+		sourceColumn: Registro
+
+	partition Generate_ExtraA_Paginacion = m
+		mode: import
+		queryGroup: 'List.Generate'
+		source =
+				let
+				    Paginas = {{"P1", "P2", "P3"}, {"P4", "P5"}, {"P6"}, {}},
+				    LeerPagina = (n) => Paginas{n}? ?? {},
+				    Lecturas = List.Generate(
+				        () => [Pagina = 0, Datos = LeerPagina(0)],
+				        each List.Count([Datos]) > 0,
+				        each [Pagina = [Pagina] + 1, Datos = LeerPagina([Pagina] + 1)],
+				        each [Datos]
+				    ),
+				    Todos = List.Combine(Lecturas),
+				    Resultado = Table.FromColumns({Todos}, type table [Registro = text])
+				in
+				    Resultado
+

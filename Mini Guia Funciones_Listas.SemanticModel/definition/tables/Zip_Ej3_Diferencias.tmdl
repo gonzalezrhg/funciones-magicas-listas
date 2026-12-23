@@ -1,0 +1,54 @@
+table Zip_Ej3_Diferencias
+	lineageTag: d3929eb2-f690-4397-991b-2e6052155741
+
+	column IDPedido
+		dataType: int64
+		lineageTag: af4af9c0-6825-4d26-9f96-38934a370681
+		sourceColumn: IDPedido
+
+	column Real
+		dataType: int64
+		lineageTag: 6389babc-bc0f-454b-8715-7d3a13587337
+		sourceColumn: Real
+
+	column Presupuesto
+		dataType: int64
+		lineageTag: 7bac7f72-c9bd-4584-bb5f-36cee528f9d0
+		sourceColumn: Presupuesto
+
+	column Diferencia
+		dataType: int64
+		lineageTag: cd0a39bd-c60f-409d-9419-60e74dd1acd3
+		sourceColumn: Diferencia
+
+	partition Zip_Ej3_Diferencias = m
+		mode: import
+		queryGroup: 'List.Zip'
+		source =
+				let
+				    Pedidos = #table(
+				        type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type],
+				        {
+				            {1, "Andes", 120000},
+				            {2, "Sur", 45000},
+				            {3, "Norte", 78000},
+				            {4, "Pacífico", null},
+				            {5, "Andes", 150000},
+				            {6, "Sur", 32000},
+				            {7, "Norte", 91000},
+				            {8, "Pacífico", 56000}
+				        }
+				    ),
+				    Real = Pedidos[Monto],
+				    Presupuesto = {100000, 50000, 80000, 60000, 140000, 40000, 90000, 50000},
+				    Diferencias = List.Transform(
+				        List.Zip({Real, Presupuesto}),
+				        each (_{0} ?? 0) - _{1}
+				    ),
+				    Resultado = Table.FromColumns(
+				        {Pedidos[IDPedido], Real, Presupuesto, Diferencias},
+				        type table [IDPedido = Int64.Type, Real = nullable Int64.Type, Presupuesto = Int64.Type, Diferencia = Int64.Type]
+				    )
+				in
+				    Resultado
+

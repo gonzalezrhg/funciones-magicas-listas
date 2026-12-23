@@ -1,0 +1,37 @@
+table Conjuntos_ExtraA_Repeticiones
+	lineageTag: 41174abd-9596-4923-8e78-2e9955f7de2b
+
+	column Operacion
+		dataType: string
+		lineageTag: c7b4fa3c-6ed5-4453-97a5-4542d83b4e3b
+		sourceColumn: Operacion
+
+	column ConRepeticiones
+		dataType: string
+		lineageTag: c16460cf-5208-4469-9d93-d140f61c4007
+		sourceColumn: ConRepeticiones
+
+	column ConjuntoPuro
+		dataType: string
+		lineageTag: 20d5a0aa-44f2-44b5-8186-7f27b2886d01
+		sourceColumn: ConjuntoPuro
+
+	partition Conjuntos_ExtraA_Repeticiones = m
+		mode: import
+		queryGroup: 'List.Difference_Intersect_Union'
+		source =
+				let
+				    Lista1 = {"A", "A", "A", "B"},
+				    Lista2 = {"A", "A", "C"},
+				    Txt = (l) => "{" & Text.Combine(List.Transform(l, each """" & _ & """"), ", ") & "}",
+				    Resultado = #table(
+				        type table [Operacion = text, ConRepeticiones = text, ConjuntoPuro = text],
+				        {
+				            {"Difference", Txt(List.Difference(Lista1, Lista2)), Txt(List.Difference(List.Distinct(Lista1), Lista2))},
+				            {"Intersect", Txt(List.Intersect({Lista1, Lista2})), Txt(List.Distinct(List.Intersect({Lista1, Lista2})))},
+				            {"Union", Txt(List.Union({Lista1, Lista2})), Txt(List.Distinct(List.Union({Lista1, Lista2})))}
+				        }
+				    )
+				in
+				    Resultado
+

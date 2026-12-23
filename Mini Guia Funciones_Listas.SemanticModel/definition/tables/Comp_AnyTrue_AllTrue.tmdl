@@ -1,0 +1,31 @@
+table Comp_AnyTrue_AllTrue
+	lineageTag: 604cfd99-3bed-4506-9f14-884d55979cb3
+
+	column Expresion
+		dataType: string
+		lineageTag: 051d7cad-6179-49e3-ab8e-738f0ceaff08
+		sourceColumn: Expresion
+
+	column Resultado
+		dataType: string
+		lineageTag: 97451811-eed8-449c-b6ee-74e25536dba5
+		sourceColumn: Resultado
+
+	partition Comp_AnyTrue_AllTrue = m
+		mode: import
+		queryGroup: Complementarias
+		source =
+				let
+				    T = (v) => if v = null then "null" else if v is list then "{" & Text.Combine(List.Transform(v, @T), ", ") & "}" else if v is text then """" & v & """" else if v is logical then (if v then "true" else "false") else Text.From(v),
+				    Montos = {120000, 45000, 78000, null, 150000, 32000, 91000, 56000},
+				    Clientes = {"Andes", "Sur", "Norte", "Pacífico", "Andes", "Sur", "Norte", "Pacífico"},
+				    Filas = {
+				        {"List.AnyTrue(List.Transform(Montos, each _ = null))", List.AnyTrue(List.Transform(Montos, each _ = null))},
+				        {"List.AllTrue(List.Transform(List.RemoveNulls(Montos), each _ > 30000))", List.AllTrue(List.Transform(List.RemoveNulls(Montos), each _ > 30000))},
+				        {"List.AnyTrue({})", List.AnyTrue({})},
+				        {"List.AllTrue({})", List.AllTrue({})}
+				    },
+				    Resultado = #table(type table [Expresion = text, Resultado = text], List.Transform(Filas, each {_{0}, T(_{1})}))
+				in
+				    Resultado
+

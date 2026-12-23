@@ -1,0 +1,38 @@
+table Combine_Ej3_Etiquetas
+	lineageTag: 2de89cc2-36db-4550-ba8e-4397a37624ce
+
+	column Etiqueta
+		dataType: string
+		lineageTag: 994d96c1-cbe6-4025-8988-630208f7afef
+		sourceColumn: Etiqueta
+
+	column Tickets
+		dataType: int64
+		lineageTag: 193a54c2-972e-41cb-abb9-41a3459a2a8f
+		sourceColumn: Tickets
+
+	partition Combine_Ej3_Etiquetas = m
+		mode: import
+		queryGroup: 'List.Combine'
+		source =
+				let
+				    Tickets = #table(
+				        type table [IDTicket = Int64.Type, Etiquetas = text],
+				        {
+				            {1, "urgente,vip"},
+				            {2, "facturación"},
+				            {3, "urgente,soporte"},
+				            {4, "vip,facturación,urgente"},
+				            {5, "soporte"}
+				        }
+				    ),
+				    Listas = List.Transform(Tickets[Etiquetas], each Text.Split(_, ",")),
+				    Todas = List.Combine(Listas),
+				    Catalogo = List.Distinct(Todas),
+				    Resultado = Table.FromColumns(
+				        {Catalogo, List.Transform(Catalogo, (e) => List.Count(List.Select(Todas, each _ = e)))},
+				        type table [Etiqueta = text, Tickets = Int64.Type]
+				    )
+				in
+				    Resultado
+

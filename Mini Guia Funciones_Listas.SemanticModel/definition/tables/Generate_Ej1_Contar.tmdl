@@ -1,0 +1,18 @@
+table Generate_Ej1_Contar
+	lineageTag: 2e9a0c83-596b-4f5e-826b-03984ab142f2
+
+	column Numero
+		dataType: int64
+		lineageTag: 4c1f4b44-9337-4ac1-ba6e-1a457193f570
+		sourceColumn: Numero
+
+	partition Generate_Ej1_Contar = m
+		mode: import
+		queryGroup: 'List.Generate'
+		source =
+				let
+				    Numeros = List.Generate(() => 1, each _ <= 5, each _ + 1),
+				    Resultado = Table.FromColumns({Numeros}, type table [Numero = Int64.Type])
+				in
+				    Resultado
+

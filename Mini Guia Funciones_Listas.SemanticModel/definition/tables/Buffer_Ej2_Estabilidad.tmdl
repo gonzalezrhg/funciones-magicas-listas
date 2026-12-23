@@ -1,0 +1,38 @@
+table Buffer_Ej2_Estabilidad
+	lineageTag: 8d2018cc-e5fe-4936-9498-b9f63145e269
+
+	column Lectura
+		dataType: string
+		lineageTag: b15ca2ae-7029-43be-ba89-9573276e097f
+		sourceColumn: Lectura
+
+	column SinBuffer
+		dataType: string
+		lineageTag: 8c0390f8-50ac-4fc8-8f47-322d98941e92
+		sourceColumn: SinBuffer
+
+	column ConBuffer
+		dataType: string
+		lineageTag: 8de87ee4-3275-4e74-a1ae-1b66e212d30b
+		sourceColumn: ConBuffer
+
+	partition Buffer_Ej2_Estabilidad = m
+		mode: import
+		queryGroup: 'List.Buffer'
+		source =
+				let
+				    Txt = (l) => "{" & Text.Combine(List.Transform(l, Text.From), ", ") & "}",
+				    SinBuffer = List.Transform({1..3}, each Number.RoundDown(Number.Random() * 100)),
+				    ConBuffer = List.Buffer(List.Transform({1..3}, each Number.RoundDown(Number.Random() * 100))),
+				    Resultado = #table(
+				        type table [Lectura = text, SinBuffer = text, ConBuffer = text],
+				        {
+				            {"Primera lectura", Txt(SinBuffer), Txt(ConBuffer)},
+				            {"Segunda lectura", Txt(SinBuffer), Txt(ConBuffer)},
+				            {"Lista = Lista", Text.From(SinBuffer = SinBuffer), Text.From(ConBuffer = ConBuffer)},
+				            {"List.Sum", Text.From(List.Sum(SinBuffer)), Text.From(List.Sum(ConBuffer))}
+				        }
+				    )
+				in
+				    Resultado
+

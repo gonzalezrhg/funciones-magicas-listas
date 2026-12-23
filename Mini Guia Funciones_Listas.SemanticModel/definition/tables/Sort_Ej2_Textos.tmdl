@@ -1,0 +1,33 @@
+table Sort_Ej2_Textos
+	lineageTag: ee6b9326-3dd1-4802-bd3c-8922d305a2b5
+
+	column Original
+		dataType: string
+		lineageTag: eab49c39-2828-442c-bc34-6400f7c9269f
+		sourceColumn: Original
+
+	column SinCriterio
+		dataType: string
+		lineageTag: a4003311-5540-4c88-a370-86990e1fc7bb
+		sourceColumn: SinCriterio
+
+	column CulturaEsCL
+		dataType: string
+		lineageTag: 032ec5a0-10e7-40ae-8d73-9b56fdff9f37
+		sourceColumn: CulturaEsCL
+
+	partition Sort_Ej2_Textos = m
+		mode: import
+		queryGroup: 'List.Sort'
+		source =
+				let
+				    Zonas = {"sur", "Andes", "Ñuble", "norte", "Aysén"},
+				    Ordinal = List.Sort(Zonas),
+				    Espanol = List.Sort(Zonas, Comparer.FromCulture("es-CL", true)),
+				    Resultado = Table.FromColumns(
+				        {Zonas, Ordinal, Espanol},
+				        type table [Original = text, SinCriterio = text, CulturaEsCL = text]
+				    )
+				in
+				    Resultado
+

@@ -1,0 +1,32 @@
+table Generadoras_Ej1_Numeros
+	lineageTag: 7e21db16-8359-4ba5-bc37-245187ad910a
+
+	column Llamada
+		dataType: string
+		lineageTag: 5efef622-edd7-4d2c-88ba-6cc6404a79a4
+		sourceColumn: Llamada
+
+	column Resultado
+		dataType: string
+		lineageTag: bfabc2c4-0879-4738-ae6e-124a36d20459
+		sourceColumn: Resultado
+
+	partition Generadoras_Ej1_Numeros = m
+		mode: import
+		queryGroup: 'List.Numbers_Dates'
+		source =
+				let
+				    Txt = (l) => "{" & Text.Combine(List.Transform(l, Text.From), ", ") & "}",
+				    Resultado = #table(
+				        type table [Llamada = text, Resultado = text],
+				        {
+				            {"List.Numbers(1, 5)", Txt(List.Numbers(1, 5))},
+				            {"List.Numbers(0, 5, 10)", Txt(List.Numbers(0, 5, 10))},
+				            {"List.Numbers(10, 4, -2)", Txt(List.Numbers(10, 4, -2))},
+				            {"{1..5}", Txt({1..5})},
+				            {"{5..1}", Txt({5..1})}
+				        }
+				    )
+				in
+				    Resultado
+

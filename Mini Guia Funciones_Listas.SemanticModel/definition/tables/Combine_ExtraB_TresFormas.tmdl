@@ -1,0 +1,37 @@
+table Combine_ExtraB_TresFormas
+	lineageTag: 018e068c-d623-4a54-b44b-8d9d0af74a3e
+
+	column Funcion
+		dataType: string
+		lineageTag: a80face9-ecf9-46f4-ad4b-179469721582
+		sourceColumn: Funcion
+
+	column Resultado
+		dataType: string
+		lineageTag: c41725c5-ab7e-4988-b7bd-ab65417f03bf
+		sourceColumn: Resultado
+
+	column Idea
+		dataType: string
+		lineageTag: 120e7e87-c503-4540-a818-a8fd4ea8951a
+		sourceColumn: Idea
+
+	partition Combine_ExtraB_TresFormas = m
+		mode: import
+		queryGroup: 'List.Combine'
+		source =
+				let
+				    Lista1 = {1, 2},
+				    Lista2 = {2, 3},
+				    T = (v) => if v is list then "{" & Text.Combine(List.Transform(v, @T), ", ") & "}" else Text.From(v),
+				    Resultado = #table(
+				        type table [Funcion = text, Resultado = text, Idea = text],
+				        {
+				            {"List.Combine({Lista1, Lista2})", T(List.Combine({Lista1, Lista2})), "encadena"},
+				            {"List.Zip({Lista1, Lista2})", T(List.Zip({Lista1, Lista2})), "intercala"},
+				            {"List.Union({Lista1, Lista2})", T(List.Union({Lista1, Lista2})), "une sin duplicar"}
+				        }
+				    )
+				in
+				    Resultado
+

@@ -1,0 +1,40 @@
+table Combine_Ej2_NoEsUnion
+	lineageTag: a06f2e11-fdbb-4b62-b46c-e356207b497e
+
+	column Operacion
+		dataType: string
+		lineageTag: 76184d8a-4c9a-41e0-964f-7e90dcb4178c
+		sourceColumn: Operacion
+
+	column Resultado
+		dataType: string
+		lineageTag: 7762b460-b482-49b1-b785-acf3c5143c92
+		sourceColumn: Resultado
+
+	column Elementos
+		dataType: int64
+		lineageTag: a443d0e7-ffd8-4118-9c4b-4635fa3341b8
+		sourceColumn: Elementos
+
+	partition Combine_Ej2_NoEsUnion = m
+		mode: import
+		queryGroup: 'List.Combine'
+		source =
+				let
+				    Marzo = {"Andes", "Sur", "Norte", "Pacífico"},
+				    Abril = {"Sur", "Pacífico", "Atacama", "Maule"},
+				    Txt = (l) => "{" & Text.Combine(List.Transform(l, each """" & _ & """"), ", ") & "}",
+				    Combinada = List.Combine({Marzo, Abril}),
+				    Unida = List.Union({Marzo, Abril}),
+				    SinRepetir = List.Distinct(Combinada),
+				    Resultado = #table(
+				        type table [Operacion = text, Resultado = text, Elementos = Int64.Type],
+				        {
+				            {"List.Combine({Marzo, Abril})", Txt(Combinada), List.Count(Combinada)},
+				            {"List.Union({Marzo, Abril})", Txt(Unida), List.Count(Unida)},
+				            {"List.Distinct(List.Combine(...))", Txt(SinRepetir), List.Count(SinRepetir)}
+				        }
+				    )
+				in
+				    Resultado
+

@@ -1,0 +1,36 @@
+table Zip_Ej2_FilasIrregulares
+	lineageTag: 5ec262d5-eefe-4cf8-8cd8-389a6c7bab1e
+
+	column IDPedido
+		dataType: int64
+		lineageTag: 17dcd3e8-2910-487b-8223-3cc88bd74028
+		sourceColumn: IDPedido
+
+	column Cliente
+		dataType: string
+		lineageTag: df72df9e-192d-479c-a94d-d9ee03e58b46
+		sourceColumn: Cliente
+
+	column Monto
+		dataType: int64
+		lineageTag: f0bc31e9-2f5b-44da-a7dc-57ed298a7910
+		sourceColumn: Monto
+
+	partition Zip_Ej2_FilasIrregulares = m
+		mode: import
+		queryGroup: 'List.Zip'
+		source =
+				let
+				    Filas = {
+				        {1, "Andes", 120000},
+				        {2, "Sur"},
+				        {3, "Norte", 78000}
+				    },
+				    Columnas = List.Zip(Filas),
+				    Resultado = Table.FromColumns(
+				        Columnas,
+				        type table [IDPedido = Int64.Type, Cliente = text, Monto = nullable Int64.Type]
+				    )
+				in
+				    Resultado
+

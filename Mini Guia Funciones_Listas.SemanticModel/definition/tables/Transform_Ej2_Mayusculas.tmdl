@@ -1,0 +1,28 @@
+table Transform_Ej2_Mayusculas
+	lineageTag: e7b0da70-77ce-412b-8b06-409910eb1814
+
+	column Cliente
+		dataType: string
+		lineageTag: 1c98756a-d522-46ad-80a8-5a2a09d6f253
+		sourceColumn: Cliente
+
+	column Mayusculas
+		dataType: string
+		lineageTag: c950c9a3-73b4-4ca6-8fb1-d77fa1ff6e28
+		sourceColumn: Mayusculas
+
+	partition Transform_Ej2_Mayusculas = m
+		mode: import
+		queryGroup: 'List.Transform'
+		source =
+				let
+				    Pedidos = #table(
+				        type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type],
+				        {{1, "Andes", 120000}, {2, "Sur", 45000}, {3, "Norte", 78000}, {4, "Pacífico", null}, {5, "Andes", 150000}, {6, "Sur", 32000}, {7, "Norte", 91000}, {8, "Pacífico", 56000}}
+				    ),
+				    Clientes = Pedidos[Cliente],
+				    Mayusculas = List.Transform(Clientes, Text.Upper),
+				    Resultado = Table.FromColumns({Clientes, Mayusculas}, type table [Cliente = text, Mayusculas = text])
+				in
+				    Resultado
+

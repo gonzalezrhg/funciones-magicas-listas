@@ -1,0 +1,30 @@
+table Comp_FirstN_LastN
+	lineageTag: 2ce3122d-01fb-49eb-8f08-6cb659cbf3ae
+
+	column Expresion
+		dataType: string
+		lineageTag: e9b4002f-2d54-4ecb-a99a-6f168e1fcb48
+		sourceColumn: Expresion
+
+	column Resultado
+		dataType: string
+		lineageTag: 7221eadb-d8fa-47af-8e47-1f6a6f2d8719
+		sourceColumn: Resultado
+
+	partition Comp_FirstN_LastN = m
+		mode: import
+		queryGroup: Complementarias
+		source =
+				let
+				    T = (v) => if v = null then "null" else if v is list then "{" & Text.Combine(List.Transform(v, @T), ", ") & "}" else if v is text then """" & v & """" else if v is logical then (if v then "true" else "false") else Text.From(v),
+				    Montos = {120000, 45000, 78000, null, 150000, 32000, 91000, 56000},
+				    Clientes = {"Andes", "Sur", "Norte", "Pacífico", "Andes", "Sur", "Norte", "Pacífico"},
+				    Filas = {
+				        {"List.FirstN(Montos, 3)", List.FirstN(Montos, 3)},
+				        {"List.LastN(Montos, 2)", List.LastN(Montos, 2)},
+				        {"List.FirstN(Montos, each _ > 50000)", List.FirstN(Montos, each _ > 50000)}
+				    },
+				    Resultado = #table(type table [Expresion = text, Resultado = text], List.Transform(Filas, each {_{0}, T(_{1})}))
+				in
+				    Resultado
+

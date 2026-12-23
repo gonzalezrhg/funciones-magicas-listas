@@ -1,0 +1,40 @@
+table Contains_Ej3_Pedidos
+	lineageTag: 03601d84-076b-4008-956b-8f175ad62a24
+
+	column IDPedido
+		dataType: int64
+		lineageTag: 8d5a8257-71fe-4852-bda5-e087fa3db397
+		sourceColumn: IDPedido
+
+	column Cliente
+		dataType: string
+		lineageTag: 114e64da-1b82-41fc-8ea8-159f664105e3
+		sourceColumn: Cliente
+
+	column Monto
+		dataType: int64
+		lineageTag: 5715648e-e8e0-42b8-8aef-f43a00a092d8
+		sourceColumn: Monto
+
+	partition Contains_Ej3_Pedidos = m
+		mode: import
+		queryGroup: 'List.Contains'
+		source =
+				let
+				    Pedidos = #table(
+				        type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type],
+				        {
+				            {1, "Andes", 120000},
+				            {2, "Sur", 45000},
+				            {3, "Norte", 78000},
+				            {4, "Pacífico", null},
+				            {5, "Andes", 150000},
+				            {6, "Sur", 32000},
+				            {7, "Norte", 91000},
+				            {8, "Pacífico", 56000}
+				        }
+				    ),
+				    Filtrados = Table.SelectRows(Pedidos, each List.Contains({"Andes", "Norte"}, [Cliente]))
+				in
+				    Filtrados
+

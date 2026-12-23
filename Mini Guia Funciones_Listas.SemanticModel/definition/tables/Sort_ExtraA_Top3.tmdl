@@ -1,0 +1,32 @@
+table Sort_ExtraA_Top3
+	lineageTag: 5401b5b6-fa1f-4a9f-8683-fc2978c7fc71
+
+	column Lugar
+		dataType: int64
+		lineageTag: 47fec821-2958-416a-8e9f-8bc57dc16f93
+		sourceColumn: Lugar
+
+	column ConSortFirstN
+		dataType: int64
+		lineageTag: 8dd1be79-f94c-434a-8b81-c80a745ea298
+		sourceColumn: ConSortFirstN
+
+	column ConMaxN
+		dataType: int64
+		lineageTag: 35458312-0096-4968-a940-e262b3de732d
+		sourceColumn: ConMaxN
+
+	partition Sort_ExtraA_Top3 = m
+		mode: import
+		queryGroup: 'List.Sort'
+		source =
+				let
+				    Montos = {120000, 45000, 78000, null, 150000, 32000, 91000, 56000},
+				    Top3 = List.FirstN(List.Sort(Montos, Order.Descending), 3),
+				    Resultado = Table.FromColumns(
+				        {{1, 2, 3}, Top3, List.MaxN(Montos, 3)},
+				        type table [Lugar = Int64.Type, ConSortFirstN = Int64.Type, ConMaxN = Int64.Type]
+				    )
+				in
+				    Resultado
+

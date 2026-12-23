@@ -1,0 +1,18 @@
+table Select_ExtraA_Pares
+	lineageTag: 78452c8c-50e6-4f5f-acc9-5c95d4ca5c8d
+
+	column Numero
+		dataType: int64
+		lineageTag: 5fec3b19-6b8c-4dbb-882c-9fb68ed9c076
+		sourceColumn: Numero
+
+	partition Select_ExtraA_Pares = m
+		mode: import
+		queryGroup: 'List.Select'
+		source =
+				let
+				    Pares = List.Select({1..10}, Number.IsEven),
+				    Resultado = Table.FromColumns({Pares}, type table [Numero = Int64.Type])
+				in
+				    Resultado
+

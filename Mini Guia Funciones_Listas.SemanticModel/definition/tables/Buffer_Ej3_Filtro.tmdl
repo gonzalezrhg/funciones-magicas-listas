@@ -1,0 +1,42 @@
+table Buffer_Ej3_Filtro
+	lineageTag: 5c3c64d2-4c57-4c6f-957a-88d37aeda4da
+
+	column IDPedido
+		dataType: int64
+		lineageTag: 3cbda17c-f8c8-4e89-999e-91fd2a40a245
+		sourceColumn: IDPedido
+
+	column Cliente
+		dataType: string
+		lineageTag: 5384e4e4-4421-4861-95c6-afc4af8f07b5
+		sourceColumn: Cliente
+
+	column Monto
+		dataType: int64
+		lineageTag: 5e00e67a-03cf-43eb-8d23-ccc758d1f068
+		sourceColumn: Monto
+
+	partition Buffer_Ej3_Filtro = m
+		mode: import
+		queryGroup: 'List.Buffer'
+		source =
+				let
+				    Pedidos = #table(
+				        type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type],
+				        {
+				            {1, "Andes", 120000},
+				            {2, "Sur", 45000},
+				            {3, "Norte", 78000},
+				            {4, "Pacífico", null},
+				            {5, "Andes", 150000},
+				            {6, "Sur", 32000},
+				            {7, "Norte", 91000},
+				            {8, "Pacífico", 56000}
+				        }
+				    ),
+				    ClientesActivos = #table(type table [Cliente = text], {{"Andes"}, {"Norte"}}),
+				    Activos = List.Buffer(ClientesActivos[Cliente]),
+				    Filtrados = Table.SelectRows(Pedidos, each List.Contains(Activos, [Cliente]))
+				in
+				    Filtrados
+

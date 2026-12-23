@@ -1,0 +1,56 @@
+table Generate_ExtraB_Acumulado
+	lineageTag: 7f663212-7a61-4624-9930-4aae5db1dbeb
+
+	column IDPedido
+		dataType: int64
+		lineageTag: 530b503a-5fd9-4789-b582-d5723416db36
+		sourceColumn: IDPedido
+
+	column Cliente
+		dataType: string
+		lineageTag: de58cd5b-dc0a-4432-a2b0-b1402dc4ab00
+		sourceColumn: Cliente
+
+	column Monto
+		dataType: int64
+		lineageTag: ec7d92f7-c0d3-4fbb-9c4f-c9434cba4631
+		sourceColumn: Monto
+
+	column Acumulado
+		dataType: int64
+		lineageTag: d8c2e9d9-b09a-497b-974d-aa4548a4624d
+		sourceColumn: Acumulado
+
+	partition Generate_ExtraB_Acumulado = m
+		mode: import
+		queryGroup: 'List.Generate'
+		source =
+				let
+				    Pedidos = #table(
+				        type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type],
+				        {
+				            {1, "Andes", 120000},
+				            {2, "Sur", 45000},
+				            {3, "Norte", 78000},
+				            {4, "Pacífico", null},
+				            {5, "Andes", 150000},
+				            {6, "Sur", 32000},
+				            {7, "Norte", 91000},
+				            {8, "Pacífico", 56000}
+				        }
+				    ),
+				    Montos = List.Buffer(Pedidos[Monto]),
+				    Acumulados = List.Generate(
+				        () => [i = 0, Acumulado = Montos{0} ?? 0],
+				        each [i] < List.Count(Montos),
+				        each [i = [i] + 1, Acumulado = [Acumulado] + (Montos{[i] + 1} ?? 0)],
+				        each [Acumulado]
+				    ),
+				    TipoNuevo = Value.Type(Table.AddColumn(Pedidos, "Acumulado", each 0, Int64.Type)),
+				    Resultado = Table.FromColumns(
+				        Table.ToColumns(Pedidos) & {Acumulados},
+				        TipoNuevo
+				    )
+				in
+				    Resultado
+

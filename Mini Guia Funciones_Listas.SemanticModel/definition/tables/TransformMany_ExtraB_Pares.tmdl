@@ -1,0 +1,28 @@
+table TransformMany_ExtraB_Pares
+	lineageTag: 16a3dcef-62f3-41f4-be49-7ec591da94ba
+
+	column Local
+		dataType: string
+		lineageTag: df329017-4769-4e88-8645-51cc6baa02b7
+		sourceColumn: Local
+
+	column Visita
+		dataType: string
+		lineageTag: 316b51eb-cbde-4b4d-81e6-c0903513db75
+		sourceColumn: Visita
+
+	partition TransformMany_ExtraB_Pares = m
+		mode: import
+		queryGroup: 'List.TransformMany'
+		source =
+				let
+				    Clientes = {"Andes", "Sur", "Norte", "Pacífico"},
+				    Pares = List.TransformMany(
+				        Clientes,
+				        (cliente) => List.Skip(Clientes, List.PositionOf(Clientes, cliente) + 1),
+				        (local, visita) => [Local = local, Visita = visita]
+				    ),
+				    Resultado = Table.FromRecords(Pares, type table [Local = text, Visita = text])
+				in
+				    Resultado
+

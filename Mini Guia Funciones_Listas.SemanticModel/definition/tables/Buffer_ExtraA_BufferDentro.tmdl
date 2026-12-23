@@ -1,0 +1,31 @@
+table Buffer_ExtraA_BufferDentro
+	lineageTag: b22dd4e5-7c91-4afc-bc6f-a73bede7e9e0
+
+	column Variante
+		dataType: string
+		lineageTag: 155e4dad-d537-472f-9cc1-ccb8e4371f13
+		sourceColumn: Variante
+
+	column Filas
+		dataType: int64
+		lineageTag: 78e375e3-44bf-405e-bff9-a07b57ffff8d
+		sourceColumn: Filas
+
+	partition Buffer_ExtraA_BufferDentro = m
+		mode: import
+		queryGroup: 'List.Buffer'
+		source =
+				let
+				    TablaClientes = Table.AddColumn(
+				        Table.FromColumns({List.Numbers(1, 1000)}, type table [N = Int64.Type]),
+				        "Cliente", each "C" & Text.PadStart(Text.From([N] * 2), 5, "0"), type text
+				    ),
+				    Pedidos = Table.AddColumn(
+				        Table.FromColumns({List.Numbers(1, 10000)}, type table [ID = Int64.Type]),
+				        "Cliente", each "C" & Text.PadStart(Text.From(Number.Mod([ID], 2000)), 5, "0"), type text
+				    ),
+				    Filtrados = Table.SelectRows(Pedidos, each List.Contains(List.Buffer(TablaClientes[Cliente]), [Cliente])),
+				    Resultado = #table(type table [Variante = text, Filas = Int64.Type], {{"Buffer dentro del each", Table.RowCount(Filtrados)}})
+				in
+				    Resultado
+

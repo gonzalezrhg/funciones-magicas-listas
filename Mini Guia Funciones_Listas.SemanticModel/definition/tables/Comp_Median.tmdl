@@ -1,0 +1,29 @@
+table Comp_Median
+	lineageTag: dac8d64e-760a-4996-bc7e-cdd3daab72f4
+
+	column Expresion
+		dataType: string
+		lineageTag: 4ee99d45-ca51-4bd8-ae56-a91e05bfbce7
+		sourceColumn: Expresion
+
+	column Resultado
+		dataType: string
+		lineageTag: ced56a4c-e42e-4a05-9a75-208f492a7bf1
+		sourceColumn: Resultado
+
+	partition Comp_Median = m
+		mode: import
+		queryGroup: Complementarias
+		source =
+				let
+				    T = (v) => if v = null then "null" else if v is list then "{" & Text.Combine(List.Transform(v, @T), ", ") & "}" else if v is text then """" & v & """" else if v is logical then (if v then "true" else "false") else Text.From(v),
+				    Montos = {120000, 45000, 78000, null, 150000, 32000, 91000, 56000},
+				    Clientes = {"Andes", "Sur", "Norte", "Pacífico", "Andes", "Sur", "Norte", "Pacífico"},
+				    Filas = {
+				        {"List.Median(Montos)", List.Median(Montos)},
+				        {"List.Median({1, 2, 3, 4})", List.Median({1, 2, 3, 4})}
+				    },
+				    Resultado = #table(type table [Expresion = text, Resultado = text], List.Transform(Filas, each {_{0}, T(_{1})}))
+				in
+				    Resultado
+

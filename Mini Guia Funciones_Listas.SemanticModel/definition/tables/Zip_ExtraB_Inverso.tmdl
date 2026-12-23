@@ -1,0 +1,35 @@
+table Zip_ExtraB_Inverso
+	lineageTag: 99eb2fa2-dc4a-487d-ad9d-fbeed13e5fbc
+
+	column Paso
+		dataType: string
+		lineageTag: 209e523c-2e93-4b5e-bbcb-10610ac7d5f0
+		sourceColumn: Paso
+
+	column Contenido
+		dataType: string
+		lineageTag: 23c6d299-6c30-4c2d-8448-b7d7667093f6
+		sourceColumn: Contenido
+
+	partition Zip_ExtraB_Inverso = m
+		mode: import
+		queryGroup: 'List.Zip'
+		source =
+				let
+				    Columnas = {{1, 2, 3}, {"Andes", "Sur", "Norte"}, {120000, 45000, 78000}},
+				    Filas = List.Zip(Columnas),
+				    Vuelta = List.Zip(Filas),
+				    Txt = (v) => if v is list then "{" & Text.Combine(List.Transform(v, @Txt), ", ") & "}"
+				        else if v is text then """" & v & """" else Text.From(v),
+				    Resultado = #table(
+				        type table [Paso = text, Contenido = text],
+				        {
+				            {"Columnas", Txt(Columnas)},
+				            {"Filas = List.Zip(Columnas)", Txt(Filas)},
+				            {"Vuelta = List.Zip(Filas)", Txt(Vuelta)},
+				            {"Vuelta = Columnas", Txt(Vuelta = Columnas)}
+				        }
+				    )
+				in
+				    Resultado
+

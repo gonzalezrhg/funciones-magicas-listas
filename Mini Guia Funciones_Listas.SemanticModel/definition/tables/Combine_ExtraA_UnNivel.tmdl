@@ -1,0 +1,36 @@
+table Combine_ExtraA_UnNivel
+	lineageTag: 56929a15-3c81-4dad-9203-701c44c5c05e
+
+	column Posicion
+		dataType: int64
+		lineageTag: 2b465df7-147a-4fc9-b2ee-90c67509692d
+		sourceColumn: Posicion
+
+	column Elemento
+		dataType: string
+		lineageTag: 256f2a88-8c7f-4fda-822f-44ac12d9645f
+		sourceColumn: Elemento
+
+	column Tipo
+		dataType: string
+		lineageTag: 7de5beb5-360d-4d9d-8018-8576b3e4968f
+		sourceColumn: Tipo
+
+	partition Combine_ExtraA_UnNivel = m
+		mode: import
+		queryGroup: 'List.Combine'
+		source =
+				let
+				    Anidada = {{1, {2, 3}}, {4}},
+				    Combinada = List.Combine(Anidada),
+				    Resultado = Table.FromColumns(
+				        {
+				            List.Positions(Combinada),
+				            List.Transform(Combinada, each if _ is list then "{" & Text.Combine(List.Transform(_, Text.From), ", ") & "}" else Text.From(_)),
+				            List.Transform(Combinada, each if _ is list then "list" else "number")
+				        },
+				        type table [Posicion = Int64.Type, Elemento = text, Tipo = text]
+				    )
+				in
+				    Resultado
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Mini Guia Funciones_Listas"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "f4101bdc-2f12-4490-b29a-d9eb007b6203"
+  }
+}

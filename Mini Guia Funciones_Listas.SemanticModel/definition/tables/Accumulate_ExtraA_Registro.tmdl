@@ -1,0 +1,37 @@
+table Accumulate_ExtraA_Registro
+	lineageTag: d38b0080-a498-4674-9fa4-3db71777532f
+
+	column Medida
+		dataType: string
+		lineageTag: c222b928-0a30-4ced-b303-0f417bb976d5
+		sourceColumn: Medida
+
+	column Valor
+		dataType: int64
+		lineageTag: 0fe8a5f4-224c-4f20-a689-4a01628716de
+		sourceColumn: Valor
+
+	partition Accumulate_ExtraA_Registro = m
+		mode: import
+		queryGroup: 'List.Accumulate'
+		source =
+				let
+				    Montos = {120000, 45000, 78000, null, 150000, 32000, 91000, 56000},
+				    Medidas = List.Accumulate(
+				        Montos,
+				        [Cantidad = 0, Suma = 0, Maximo = null],
+				        (estado, actual) =>
+				            if actual = null then estado
+				            else [
+				                Cantidad = estado[Cantidad] + 1,
+				                Suma = estado[Suma] + actual,
+				                Maximo = List.Max({estado[Maximo], actual})
+				            ]
+				    ),
+				    Resultado = Table.FromColumns(
+				        {Record.FieldNames(Medidas), Record.FieldValues(Medidas)},
+				        type table [Medida = text, Valor = Int64.Type]
+				    )
+				in
+				    Resultado
+

@@ -1,0 +1,46 @@
+table Distinct_Ej3_MayorPorCliente
+	lineageTag: 9331717e-e2f2-4632-a5f7-06e0e1ae9f79
+
+	column IDPedido
+		dataType: int64
+		lineageTag: d1718777-6074-45eb-adae-541afdcaf36c
+		sourceColumn: IDPedido
+
+	column Cliente
+		dataType: string
+		lineageTag: e06b5e13-9377-4b65-929a-6120fa05d7a1
+		sourceColumn: Cliente
+
+	column Monto
+		dataType: int64
+		lineageTag: dfcf38b6-a636-4bcf-ba0a-ccf00dab22bf
+		sourceColumn: Monto
+
+	partition Distinct_Ej3_MayorPorCliente = m
+		mode: import
+		queryGroup: 'List.Distinct'
+		source =
+				let
+				    Pedidos = #table(
+				        type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type],
+				        {
+				            {1, "Andes", 120000},
+				            {2, "Sur", 45000},
+				            {3, "Norte", 78000},
+				            {4, "Pacífico", null},
+				            {5, "Andes", 150000},
+				            {6, "Sur", 32000},
+				            {7, "Norte", 91000},
+				            {8, "Pacífico", 56000}
+				        }
+				    ),
+				    Ordenados = Table.Sort(Pedidos, {{"Monto", Order.Descending}}),
+				    Registros = Table.ToRecords(Ordenados),
+				    MayorPorCliente = List.Distinct(Registros, each [Cliente]),
+				    Resultado = Table.FromRecords(
+				        MayorPorCliente,
+				        type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type]
+				    )
+				in
+				    Resultado
+

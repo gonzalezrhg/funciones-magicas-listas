@@ -1,0 +1,36 @@
+table Accumulate_Ej2_TotalAcumulado
+	lineageTag: c7c77a7e-a576-454d-b7e5-028dd9febf96
+
+	column Vuelta
+		dataType: int64
+		lineageTag: 4f8a6b44-699d-4617-bf3f-640d64b35231
+		sourceColumn: Vuelta
+
+	column Monto
+		dataType: int64
+		lineageTag: 6c6fe1e5-e8e3-4b8b-b777-e5826026f77a
+		sourceColumn: Monto
+
+	column Acumulado
+		dataType: int64
+		lineageTag: 3f7413d2-3b57-438d-81b0-8391c85c26ab
+		sourceColumn: Acumulado
+
+	partition Accumulate_Ej2_TotalAcumulado = m
+		mode: import
+		queryGroup: 'List.Accumulate'
+		source =
+				let
+				    Montos = {120000, 45000, 78000, null, 150000, 32000, 91000, 56000},
+				    Acumulados = List.Accumulate(
+				        Montos,
+				        {},
+				        (estado, actual) => estado & {List.Last(estado, 0) + (actual ?? 0)}
+				    ),
+				    Resultado = Table.FromColumns(
+				        {List.Numbers(1, List.Count(Montos)), Montos, Acumulados},
+				        type table [Vuelta = Int64.Type, Monto = nullable Int64.Type, Acumulado = Int64.Type]
+				    )
+				in
+				    Resultado
+

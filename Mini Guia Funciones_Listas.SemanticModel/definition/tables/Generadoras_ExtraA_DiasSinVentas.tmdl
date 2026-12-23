@@ -1,0 +1,20 @@
+table Generadoras_ExtraA_DiasSinVentas
+	lineageTag: 0af497d8-7e49-4a10-b0ad-982be33f2a8d
+
+	column Fecha
+		dataType: dateTime
+		lineageTag: 7b0b4c89-e594-4318-8ecd-bd115cc10d6e
+		sourceColumn: Fecha
+
+	partition Generadoras_ExtraA_DiasSinVentas = m
+		mode: import
+		queryGroup: 'List.Numbers_Dates'
+		source =
+				let
+				    DiasConVentas = {#date(2026, 3, 2), #date(2026, 3, 3), #date(2026, 3, 5), #date(2026, 3, 8)},
+				    Periodo = List.Dates(#date(2026, 3, 2), 7, #duration(1, 0, 0, 0)),
+				    SinVentas = List.Difference(Periodo, DiasConVentas),
+				    Resultado = Table.FromColumns({SinVentas}, type table [Fecha = date])
+				in
+				    Resultado
+

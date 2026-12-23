@@ -1,0 +1,26 @@
+table Transform_ExtraA_Meses
+	lineageTag: 74cc10a9-fe30-4848-bb46-78b81e46de42
+
+	column Numero
+		dataType: int64
+		lineageTag: 19782249-56a7-4ca8-ac71-693f150eb5a6
+		sourceColumn: Numero
+
+	column Mes
+		dataType: string
+		lineageTag: 022a160f-0ac0-4341-a0c8-59a890536dda
+		sourceColumn: Mes
+
+	partition Transform_ExtraA_Meses = m
+		mode: import
+		queryGroup: 'List.Transform'
+		source =
+				let
+				    Meses = List.Transform(
+				        {1..12},
+				        each Text.Proper(Date.MonthName(#date(2026, _, 1), "es-CL"))
+				    ),
+				    Resultado = Table.FromColumns({{1..12}, Meses}, type table [Numero = Int64.Type, Mes = text])
+				in
+				    Resultado
+

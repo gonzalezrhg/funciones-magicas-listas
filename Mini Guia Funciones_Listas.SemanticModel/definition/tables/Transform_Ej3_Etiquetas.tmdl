@@ -1,0 +1,26 @@
+table Transform_Ej3_Etiquetas
+	lineageTag: 2f3600c3-ccf7-452c-985f-56bcf5e57778
+
+	column Etiqueta
+		dataType: string
+		lineageTag: 7b991cf1-470c-4ff9-826d-5c57efc876ff
+		sourceColumn: Etiqueta
+
+	partition Transform_Ej3_Etiquetas = m
+		mode: import
+		queryGroup: 'List.Transform'
+		source =
+				let
+				    Pedidos = #table(
+				        type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type],
+				        {{1, "Andes", 120000}, {2, "Sur", 45000}, {3, "Norte", 78000}, {4, "Pacífico", null}, {5, "Andes", 150000}, {6, "Sur", 32000}, {7, "Norte", 91000}, {8, "Pacífico", 56000}}
+				    ),
+				    Registros = Table.ToRecords(Pedidos),
+				    Etiquetas = List.Transform(
+				        Registros,
+				        each [Cliente] & " · " & Text.From([Monto] ?? 0)
+				    ),
+				    Resultado = Table.FromColumns({Etiquetas}, type table [Etiqueta = text])
+				in
+				    Resultado
+

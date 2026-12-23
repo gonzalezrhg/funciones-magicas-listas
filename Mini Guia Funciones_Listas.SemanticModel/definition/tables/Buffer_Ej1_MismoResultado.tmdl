@@ -1,0 +1,37 @@
+table Buffer_Ej1_MismoResultado
+	lineageTag: 2d77ea78-ae63-412b-a440-a20bb39c3663
+
+	column Posicion
+		dataType: int64
+		lineageTag: d345756c-fd03-4857-bdac-5a8d637a171b
+		sourceColumn: Posicion
+
+	column Original
+		dataType: int64
+		lineageTag: a1fb2e40-bee1-4c6d-ba2f-2d282ace3438
+		sourceColumn: Original
+
+	column ConBuffer
+		dataType: int64
+		lineageTag: a33af5ed-e6b6-4abc-be13-27a2eb5904cb
+		sourceColumn: ConBuffer
+
+	column Iguales
+		dataType: boolean
+		lineageTag: 4b823396-1709-4cdb-9b4d-597cdd28996e
+		sourceColumn: Iguales
+
+	partition Buffer_Ej1_MismoResultado = m
+		mode: import
+		queryGroup: 'List.Buffer'
+		source =
+				let
+				    Montos = {120000, 45000, 78000, null, 150000, 32000, 91000, 56000},
+				    ConBuffer = List.Buffer(Montos),
+				    Resultado = Table.FromColumns(
+				        {List.Positions(Montos), Montos, ConBuffer, List.Transform(List.Positions(Montos), each Montos{_} = ConBuffer{_})},
+				        type table [Posicion = Int64.Type, Original = nullable Int64.Type, ConBuffer = nullable Int64.Type, Iguales = logical]
+				    )
+				in
+				    Resultado
+

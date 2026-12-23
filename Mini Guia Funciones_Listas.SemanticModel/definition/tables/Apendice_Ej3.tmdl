@@ -1,0 +1,32 @@
+table Apendice_Ej3
+	lineageTag: 795ede63-deaf-4c42-b2d6-91de84588e8f
+
+	column Original
+		dataType: string
+		lineageTag: 1a351e45-473b-45a4-9ec6-626820d662cf
+		sourceColumn: Original
+
+	column ConClave
+		dataType: string
+		lineageTag: a14cbf1d-0a62-430b-beeb-94e68569dccb
+		sourceColumn: ConClave
+
+	column ConFuncion
+		dataType: string
+		lineageTag: 049f27f8-b51a-4a67-aa6b-77f91d4f4592
+		sourceColumn: ConFuncion
+
+	partition Apendice_Ej3 = m
+		mode: import
+		queryGroup: 'Apéndice Criterios'
+		source =
+				let
+				    Zonas = {"Sur", "Pacífico", "Andes", "Norte"},
+				    ConClave = List.Sort(Zonas, {each Text.Length(_), Order.Descending}),
+				    ConFuncion = List.Sort(Zonas, (x, y) => Value.Compare(Text.Length(y), Text.Length(x))),
+				    Resultado = Table.FromColumns(
+				        {Zonas, ConClave, ConFuncion},
+				        type table [Original = text, ConClave = text, ConFuncion = text])
+				in
+				    Resultado
+

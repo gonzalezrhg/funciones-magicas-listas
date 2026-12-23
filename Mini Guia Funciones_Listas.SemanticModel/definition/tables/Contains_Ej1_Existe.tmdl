@@ -1,0 +1,28 @@
+table Contains_Ej1_Existe
+	lineageTag: 3a1d48fd-0869-4c4d-b95b-4f803966bacd
+
+	column Busqueda
+		dataType: string
+		lineageTag: 8a01476e-d51d-4555-8bfa-aa48973971e6
+		sourceColumn: Busqueda
+
+	column Resultado
+		dataType: boolean
+		lineageTag: 1abce756-5f84-45e9-9736-c51d03d4dd61
+		sourceColumn: Resultado
+
+	partition Contains_Ej1_Existe = m
+		mode: import
+		queryGroup: 'List.Contains'
+		source =
+				let
+				    Montos = {120000, 45000, 78000, null, 150000, 32000, 91000, 56000},
+				    Filas = {
+				        {"78000", List.Contains(Montos, 78000)},
+				        {"99000", List.Contains(Montos, 99000)},
+				        {"null", List.Contains(Montos, null)}
+				    },
+				    Salida = #table(type table [Busqueda = text, Resultado = logical], Filas)
+				in
+				    Salida
+

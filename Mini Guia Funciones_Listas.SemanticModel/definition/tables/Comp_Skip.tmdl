@@ -1,0 +1,29 @@
+table Comp_Skip
+	lineageTag: 2f6318ab-6ab9-4a1f-a319-a72f3ec7d3db
+
+	column Expresion
+		dataType: string
+		lineageTag: 194c252d-ffb3-4681-a706-7596a5f0b835
+		sourceColumn: Expresion
+
+	column Resultado
+		dataType: string
+		lineageTag: 8dc72040-d942-4ab9-a19c-35bd8e7254de
+		sourceColumn: Resultado
+
+	partition Comp_Skip = m
+		mode: import
+		queryGroup: Complementarias
+		source =
+				let
+				    T = (v) => if v = null then "null" else if v is list then "{" & Text.Combine(List.Transform(v, @T), ", ") & "}" else if v is text then """" & v & """" else if v is logical then (if v then "true" else "false") else Text.From(v),
+				    Montos = {120000, 45000, 78000, null, 150000, 32000, 91000, 56000},
+				    Clientes = {"Andes", "Sur", "Norte", "Pacífico", "Andes", "Sur", "Norte", "Pacífico"},
+				    Filas = {
+				        {"List.Skip(Montos, 5)", List.Skip(Montos, 5)},
+				        {"List.Skip(Montos, each _ <> null)", List.Skip(Montos, each _ <> null)}
+				    },
+				    Resultado = #table(type table [Expresion = text, Resultado = text], List.Transform(Filas, each {_{0}, T(_{1})}))
+				in
+				    Resultado
+

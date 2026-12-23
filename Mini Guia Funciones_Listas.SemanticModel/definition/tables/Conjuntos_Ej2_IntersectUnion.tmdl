@@ -1,0 +1,43 @@
+table Conjuntos_Ej2_IntersectUnion
+	lineageTag: 0a762592-927f-4eda-97d3-a7e87c8bcb3e
+
+	column Operacion
+		dataType: string
+		lineageTag: 501f3249-a402-4a02-8844-1628e05c3404
+		sourceColumn: Operacion
+
+	column Resultado
+		dataType: string
+		lineageTag: dc913df9-90d3-43b6-b3f4-de1801808952
+		sourceColumn: Resultado
+
+	column Elementos
+		dataType: int64
+		lineageTag: ac3d89a9-3657-4e1b-bdfb-4cb47a77ed5d
+		sourceColumn: Elementos
+
+	partition Conjuntos_Ej2_IntersectUnion = m
+		mode: import
+		queryGroup: 'List.Difference_Intersect_Union'
+		source =
+				let
+				    Marzo = {"Andes", "Sur", "Norte", "Pacífico"},
+				    Abril = {"Sur", "Pacífico", "Atacama", "Maule"},
+				    Mayo = {"Pacífico", "Sur", "Biobío"},
+				    Txt = (l) => "{" & Text.Combine(List.Transform(l, each """" & _ & """"), ", ") & "}",
+				    Fieles = List.Intersect({Marzo, Abril}),
+				    Cartera = List.Union({Marzo, Abril}),
+				    Fieles3 = List.Intersect({Marzo, Abril, Mayo}),
+				    Cartera3 = List.Union({Marzo, Abril, Mayo}),
+				    Resultado = #table(
+				        type table [Operacion = text, Resultado = text, Elementos = Int64.Type],
+				        {
+				            {"List.Intersect({Marzo, Abril})", Txt(Fieles), List.Count(Fieles)},
+				            {"List.Union({Marzo, Abril})", Txt(Cartera), List.Count(Cartera)},
+				            {"List.Intersect({Marzo, Abril, Mayo})", Txt(Fieles3), List.Count(Fieles3)},
+				            {"List.Union({Marzo, Abril, Mayo})", Txt(Cartera3), List.Count(Cartera3)}
+				        }
+				    )
+				in
+				    Resultado
+

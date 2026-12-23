@@ -1,0 +1,24 @@
+table Transform_Ej2_Limpios
+	lineageTag: 2f128738-5e9c-4bee-99f3-7173250a1cbf
+
+	column Sucio
+		dataType: string
+		lineageTag: 4d25cd8d-590a-4a9f-bb56-9b0aae23c899
+		sourceColumn: Sucio
+
+	column Limpio
+		dataType: string
+		lineageTag: 4f9f8c73-0e09-41b0-9163-8dd0ac47bfb7
+		sourceColumn: Limpio
+
+	partition Transform_Ej2_Limpios = m
+		mode: import
+		queryGroup: 'List.Transform'
+		source =
+				let
+				    Sucios = {" andes ", "SUR", "  Norte"},
+				    Limpios = List.Transform(Sucios, each Text.Upper(Text.Trim(_))),
+				    Resultado = Table.FromColumns({Sucios, Limpios}, type table [Sucio = text, Limpio = text])
+				in
+				    Resultado
+

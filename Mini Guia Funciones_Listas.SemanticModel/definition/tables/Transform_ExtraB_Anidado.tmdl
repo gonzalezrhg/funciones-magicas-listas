@@ -1,0 +1,34 @@
+table Transform_ExtraB_Anidado
+	lineageTag: 7f4cfeac-efe1-47da-ba1d-4990459de3a8
+
+	column Grupo
+		dataType: string
+		lineageTag: f517ebe8-bea3-413f-b6c8-9c27593b130b
+		sourceColumn: Grupo
+
+	column PorDiez
+		dataType: string
+		lineageTag: 409ab4e4-8e22-4c6b-9483-71952140f959
+		sourceColumn: PorDiez
+
+	column Suma
+		dataType: int64
+		lineageTag: 66ec9c11-f74e-45b2-aafa-164f33470537
+		sourceColumn: Suma
+
+	partition Transform_ExtraB_Anidado = m
+		mode: import
+		queryGroup: 'List.Transform'
+		source =
+				let
+				    Grupos = {{1, 2, 3}, {4, 5}, {6}},
+				    PorDiez = List.Transform(Grupos, (g) => List.Transform(g, each _ * 10)),
+				    Sumas = List.Transform(Grupos, List.Sum),
+				    Txt = (l) => "{" & Text.Combine(List.Transform(l, Text.From), ", ") & "}",
+				    Resultado = Table.FromColumns(
+				        {List.Transform(Grupos, Txt), List.Transform(PorDiez, Txt), Sumas},
+				        type table [Grupo = text, PorDiez = text, Suma = Int64.Type]
+				    )
+				in
+				    Resultado
+

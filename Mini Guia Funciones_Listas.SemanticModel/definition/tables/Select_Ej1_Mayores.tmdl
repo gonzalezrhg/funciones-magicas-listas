@@ -1,0 +1,19 @@
+table Select_Ej1_Mayores
+	lineageTag: 41e1e10f-f770-4b32-845d-e37d8aad9a8a
+
+	column Monto
+		dataType: int64
+		lineageTag: 69322136-1696-4cf1-8939-103b77296687
+		sourceColumn: Monto
+
+	partition Select_Ej1_Mayores = m
+		mode: import
+		queryGroup: 'List.Select'
+		source =
+				let
+				    Montos = {120000, 45000, 78000, null, 150000, 32000, 91000, 56000},
+				    Mayores = List.Select(Montos, each _ <> null and _ > 50000),
+				    Resultado = Table.FromColumns({Mayores}, type table [Monto = Int64.Type])
+				in
+				    Resultado
+

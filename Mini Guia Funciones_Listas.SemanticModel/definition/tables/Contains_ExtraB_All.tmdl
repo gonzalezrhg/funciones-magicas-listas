@@ -1,0 +1,54 @@
+table Contains_ExtraB_All
+	lineageTag: 90cbe1d6-7a3b-4699-8c92-649fa927678f
+
+	column IDTicket
+		dataType: int64
+		lineageTag: 7437bb3c-4ba3-4a62-9adf-4efbda984189
+		sourceColumn: IDTicket
+
+	column Etiquetas
+		dataType: string
+		lineageTag: fd9f6c66-d1f4-4418-b087-8d658324639d
+		sourceColumn: Etiquetas
+
+	column ConAll
+		dataType: string
+		lineageTag: fd707298-ca53-479b-95dc-8a270fd073d1
+		sourceColumn: ConAll
+
+	column ConAnd
+		dataType: string
+		lineageTag: 61b46c2d-ef0a-423e-8c49-0e09ce832717
+		sourceColumn: ConAnd
+
+	partition Contains_ExtraB_All = m
+		mode: import
+		queryGroup: 'List.Contains'
+		source =
+				let
+				    Tickets = #table(
+				        type table [IDTicket = Int64.Type, Etiquetas = text],
+				        {
+				            {1, "urgente,frio"},
+				            {2, "vip"},
+				            {3, "frio"},
+				            {4, "urgente,vip"},
+				            {5, "garantia,urgente"},
+				            {6, "garantia"}
+				        }
+				    ),
+				    ConAll = Table.AddColumn(
+				        Tickets,
+				        "ConAll",
+				        each if List.ContainsAll(Text.Split([Etiquetas], ","), {"urgente", "vip"}) then "Escalar" else "Normal",
+				        type text
+				    ),
+				    ConAnd = Table.AddColumn(
+				        ConAll,
+				        "ConAnd",
+				        each if List.Contains(Text.Split([Etiquetas], ","), "urgente") and List.Contains(Text.Split([Etiquetas], ","), "vip") then "Escalar" else "Normal",
+				        type text
+				    )
+				in
+				    ConAnd
+

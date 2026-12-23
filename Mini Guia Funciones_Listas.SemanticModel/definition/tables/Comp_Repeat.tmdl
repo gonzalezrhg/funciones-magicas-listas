@@ -1,0 +1,29 @@
+table Comp_Repeat
+	lineageTag: a1fda036-d09d-442a-8a23-d6a7cd062a1f
+
+	column Expresion
+		dataType: string
+		lineageTag: 1ce18514-16f7-4cfc-8d85-504eb7066d2f
+		sourceColumn: Expresion
+
+	column Resultado
+		dataType: string
+		lineageTag: 377e97ab-2efa-4e1b-8ed0-f0e9434861ef
+		sourceColumn: Resultado
+
+	partition Comp_Repeat = m
+		mode: import
+		queryGroup: Complementarias
+		source =
+				let
+				    T = (v) => if v = null then "null" else if v is list then "{" & Text.Combine(List.Transform(v, @T), ", ") & "}" else if v is text then """" & v & """" else if v is logical then (if v then "true" else "false") else Text.From(v),
+				    Montos = {120000, 45000, 78000, null, 150000, 32000, 91000, 56000},
+				    Clientes = {"Andes", "Sur", "Norte", "Pacífico", "Andes", "Sur", "Norte", "Pacífico"},
+				    Filas = {
+				        {"List.Repeat({""x""}, 3)", List.Repeat({"x"}, 3)},
+				        {"List.Repeat({1, 2}, 2)", List.Repeat({1, 2}, 2)}
+				    },
+				    Resultado = #table(type table [Expresion = text, Resultado = text], List.Transform(Filas, each {_{0}, T(_{1})}))
+				in
+				    Resultado
+

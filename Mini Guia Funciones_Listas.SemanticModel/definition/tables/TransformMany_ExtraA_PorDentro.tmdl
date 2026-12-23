@@ -1,0 +1,41 @@
+table TransformMany_ExtraA_PorDentro
+	lineageTag: f6cb581a-9655-48fa-bf7b-f62b7a1552f0
+
+	column Metodo
+		dataType: string
+		lineageTag: 5e145b2b-0fa5-4d94-8057-8d3c47b6df92
+		sourceColumn: Metodo
+
+	column Resultado
+		dataType: string
+		lineageTag: ec8449fa-4cec-4705-bf84-b149684a8805
+		sourceColumn: Resultado
+
+	column Elementos
+		dataType: int64
+		lineageTag: f179c7d0-2398-4ee7-a73f-b6d0ed0d5693
+		sourceColumn: Elementos
+
+	partition TransformMany_ExtraA_PorDentro = m
+		mode: import
+		queryGroup: 'List.TransformMany'
+		source =
+				let
+				    Tallas = {"S", "M", "L"},
+				    Colores = {"Rojo", "Azul"},
+				    ConTransformMany = List.TransformMany(Tallas, each Colores, (t, c) => t & "-" & c),
+				    PasoAPaso = List.Combine(
+				        List.Transform(Tallas, (t) => List.Transform(Colores, (c) => t & "-" & c))
+				    ),
+				    Txt = (l) => "{" & Text.Combine(List.Transform(l, each """" & _ & """"), ", ") & "}",
+				    Resultado = #table(
+				        type table [Metodo = text, Resultado = text, Elementos = Int64.Type],
+				        {
+				            {"List.TransformMany", Txt(ConTransformMany), List.Count(ConTransformMany)},
+				            {"List.Combine + List.Transform + List.Transform", Txt(PasoAPaso), List.Count(PasoAPaso)},
+				            {"¿Iguales?", Text.From(ConTransformMany = PasoAPaso), null}
+				        }
+				    )
+				in
+				    Resultado
+

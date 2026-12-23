@@ -1,0 +1,55 @@
+table Accumulate_ExtraB_Columnas
+	lineageTag: b2b9afa1-d546-4297-864c-d7a374a7c15a
+
+	column IDPedido
+		dataType: int64
+		lineageTag: 64b5edb1-5d2d-41c0-8639-77d0d9424310
+		sourceColumn: IDPedido
+
+	column Cliente
+		dataType: string
+		lineageTag: a303ebe6-c27c-47f0-bebb-febbcbb45373
+		sourceColumn: Cliente
+
+	column Monto
+		dataType: int64
+		lineageTag: 90d2b758-3e2e-453d-9d5d-339fa9130a9a
+		sourceColumn: Monto
+
+	column 'Con 10% desc.'
+		dataType: double
+		lineageTag: 2286144f-d148-4510-b749-f67def075c67
+		sourceColumn: Con 10% desc.
+
+	column 'Con 20% desc.'
+		dataType: double
+		lineageTag: fa9c800e-4e1c-4f66-80fd-af10f99e5e61
+		sourceColumn: Con 20% desc.
+
+	partition Accumulate_ExtraB_Columnas = m
+		mode: import
+		queryGroup: 'List.Accumulate'
+		source =
+				let
+				    Pedidos = #table(
+				        type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type],
+				        {
+				            {1, "Andes", 120000},
+				            {2, "Sur", 45000},
+				            {3, "Norte", 78000}
+				        }
+				    ),
+				    Descuentos = {0.1, 0.2},
+				    Resultado = List.Accumulate(
+				        Descuentos,
+				        Pedidos,
+				        (tabla, d) => Table.AddColumn(
+				            tabla,
+				            "Con " & Text.From(d * 100) & "% desc.",
+				            each [Monto] * (1 - d),
+				            type number
+				        )
+				    )
+				in
+				    Resultado
+

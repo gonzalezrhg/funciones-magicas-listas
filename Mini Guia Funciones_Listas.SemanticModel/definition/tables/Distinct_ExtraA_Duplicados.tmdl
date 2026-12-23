@@ -1,0 +1,34 @@
+table Distinct_ExtraA_Duplicados
+	lineageTag: 5ffe523c-4e3b-4202-a20c-32f64445afc7
+
+	column Pregunta
+		dataType: string
+		lineageTag: 819d279f-5552-46d7-b82b-89952c4fa48b
+		sourceColumn: Pregunta
+
+	column Respuesta
+		dataType: string
+		lineageTag: 464f9a61-a38c-41f9-b3dc-2baae2131f71
+		sourceColumn: Respuesta
+
+	partition Distinct_ExtraA_Duplicados = m
+		mode: import
+		queryGroup: 'List.Distinct'
+		source =
+				let
+				    Codigos = {"P01", "P02", "P01", "P03", "P02"},
+				    HayDuplicados = List.Count(Codigos) <> List.Count(List.Distinct(Codigos)),
+				    Duplicados = List.Select(
+				        List.Distinct(Codigos),
+				        each List.Count(List.PositionOf(Codigos, _, Occurrence.All)) > 1
+				    ),
+				    Resultado = #table(
+				        type table [Pregunta = text, Respuesta = text],
+				        {
+				            {"¿Hay duplicados?", Text.From(HayDuplicados)},
+				            {"¿Cuáles?", "{" & Text.Combine(List.Transform(Duplicados, each """" & _ & """"), ", ") & "}"}
+				        }
+				    )
+				in
+				    Resultado
+

@@ -1,0 +1,27 @@
+table Contains_Ej2_Comparer
+	lineageTag: 2c10570b-54cf-4528-afb6-ee6719aa46ca
+
+	column Caso
+		dataType: string
+		lineageTag: 6a51d653-c7af-4e92-a016-0a62fdd2cb56
+		sourceColumn: Caso
+
+	column Resultado
+		dataType: boolean
+		lineageTag: 87640b21-2a6a-44e7-9269-b4d11634ca6b
+		sourceColumn: Resultado
+
+	partition Contains_Ej2_Comparer = m
+		mode: import
+		queryGroup: 'List.Contains'
+		source =
+				let
+				    Clientes = {"ANDES", "Sur", "Norte"},
+				    Filas = {
+				        {"Sin comparer", List.Contains(Clientes, "andes")},
+				        {"Con OrdinalIgnoreCase", List.Contains(Clientes, "andes", Comparer.OrdinalIgnoreCase)}
+				    },
+				    Salida = #table(type table [Caso = text, Resultado = logical], Filas)
+				in
+				    Salida
+

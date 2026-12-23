@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Mini Guia Funciones_Listas"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "9b5a81a1-c131-4777-b22d-f56cb5111906"
+  }
+}

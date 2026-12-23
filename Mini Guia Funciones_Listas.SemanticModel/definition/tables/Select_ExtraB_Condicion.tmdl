@@ -1,0 +1,32 @@
+table Select_ExtraB_Condicion
+	lineageTag: 5ed592c6-fd2b-44a3-b274-202e4348dbc7
+
+	column Condicion
+		dataType: string
+		lineageTag: b4eff5d4-dab3-4367-8d41-785806f14624
+		sourceColumn: Condicion
+
+	column Resultado
+		dataType: string
+		lineageTag: 150f7678-2bb1-4f3c-9751-87a62f40a86b
+		sourceColumn: Resultado
+
+	partition Select_ExtraB_Condicion = m
+		mode: import
+		queryGroup: 'List.Select'
+		source =
+				let
+				    Montos = {120000, 45000, 78000, null, 150000, 32000, 91000, 56000},
+				    Lista = (l) => "{" & Text.Combine(List.Transform(l, each Text.From(_)), ", ") & "}",
+				    Valida = try List.Buffer(List.Select(Montos, each _ > 50000)),
+				    Invalida = try List.Buffer(List.Select(Montos, each _)),
+				    Resultado = #table(
+				        type table [Condicion = text, Resultado = text],
+				        {
+				            {"each _ > 50000", if Valida[HasError] then "ERROR: " & Valida[Error][Message] else Lista(Valida[Value])},
+				            {"each _", if Invalida[HasError] then "ERROR: " & Invalida[Error][Message] else Lista(Invalida[Value])}
+				        }
+				    )
+				in
+				    Resultado
+

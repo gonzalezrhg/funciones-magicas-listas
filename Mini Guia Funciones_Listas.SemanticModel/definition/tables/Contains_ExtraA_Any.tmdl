@@ -1,0 +1,54 @@
+table Contains_ExtraA_Any
+	lineageTag: d7bba6dc-dcf4-42aa-8553-cb660f999bbd
+
+	column IDTicket
+		dataType: int64
+		lineageTag: e538760a-ca9a-4416-aaaa-9d879fb09189
+		sourceColumn: IDTicket
+
+	column Etiquetas
+		dataType: string
+		lineageTag: 94391c05-53c0-451c-bc88-c050ac89e7b9
+		sourceColumn: Etiquetas
+
+	column ConAny
+		dataType: string
+		lineageTag: 027df1c9-90d9-4d7f-a09e-b617cb7a1445
+		sourceColumn: ConAny
+
+	column ConOr
+		dataType: string
+		lineageTag: 33281cae-4327-4b00-9e13-b62f5af86e86
+		sourceColumn: ConOr
+
+	partition Contains_ExtraA_Any = m
+		mode: import
+		queryGroup: 'List.Contains'
+		source =
+				let
+				    Tickets = #table(
+				        type table [IDTicket = Int64.Type, Etiquetas = text],
+				        {
+				            {1, "urgente,frio"},
+				            {2, "vip"},
+				            {3, "frio"},
+				            {4, "urgente,vip"},
+				            {5, "garantia,urgente"},
+				            {6, "garantia"}
+				        }
+				    ),
+				    ConAny = Table.AddColumn(
+				        Tickets,
+				        "ConAny",
+				        each if List.ContainsAny(Text.Split([Etiquetas], ","), {"urgente", "vip"}) then "Atender hoy" else "En cola",
+				        type text
+				    ),
+				    ConOr = Table.AddColumn(
+				        ConAny,
+				        "ConOr",
+				        each if List.Contains(Text.Split([Etiquetas], ","), "urgente") or List.Contains(Text.Split([Etiquetas], ","), "vip") then "Atender hoy" else "En cola",
+				        type text
+				    )
+				in
+				    ConOr
+

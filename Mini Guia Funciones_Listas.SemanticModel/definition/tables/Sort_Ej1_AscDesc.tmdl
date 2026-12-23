@@ -1,0 +1,33 @@
+table Sort_Ej1_AscDesc
+	lineageTag: 681d5bb4-5950-4aca-ae59-2a275f2aa075
+
+	column Posicion
+		dataType: int64
+		lineageTag: 8e715cfa-0db1-43d8-ac15-a47f999a89d0
+		sourceColumn: Posicion
+
+	column Ascendente
+		dataType: int64
+		lineageTag: 367437c5-a98f-4e72-a9c0-289c0715d4c3
+		sourceColumn: Ascendente
+
+	column Descendente
+		dataType: int64
+		lineageTag: 4d9a3180-4b98-4542-b059-e6c3ed48e78e
+		sourceColumn: Descendente
+
+	partition Sort_Ej1_AscDesc = m
+		mode: import
+		queryGroup: 'List.Sort'
+		source =
+				let
+				    Montos = {120000, 45000, 78000, null, 150000, 32000, 91000, 56000},
+				    Ascendente = List.Sort(Montos),
+				    Descendente = List.Sort(Montos, Order.Descending),
+				    Resultado = Table.FromColumns(
+				        {List.Positions(Montos), Ascendente, Descendente},
+				        type table [Posicion = Int64.Type, Ascendente = nullable Int64.Type, Descendente = nullable Int64.Type]
+				    )
+				in
+				    Resultado
+

@@ -1,0 +1,42 @@
+table Generate_Ej2_Meta
+	lineageTag: 55886563-1ab5-47ec-99d5-78dea6642ce3
+
+	column Mes
+		dataType: int64
+		lineageTag: 883368b3-c1c4-480c-99de-25118eabc64a
+		sourceColumn: Mes
+
+	column SaldoAnterior
+		dataType: int64
+		lineageTag: 2d26a972-07a2-45e5-b4fe-6b0f40d0e913
+		sourceColumn: SaldoAnterior
+
+	column Saldo
+		dataType: int64
+		lineageTag: 0b9873ec-0353-4383-870a-eb28e8c99a77
+		sourceColumn: Saldo
+
+	partition Generate_Ej2_Meta = m
+		mode: import
+		queryGroup: 'List.Generate'
+		source =
+				let
+				    Capital = 1000000,
+				    Tasa = 0.01,
+				    Meta = 1100000,
+				    Meses = List.Generate(
+				        () => [Mes = 1, SaldoAnterior = Capital, Saldo = Number.Round(Capital * (1 + Tasa), 0)],
+				        each [SaldoAnterior] < Meta,
+				        each [
+				            Mes = [Mes] + 1,
+				            SaldoAnterior = [Saldo],
+				            Saldo = Number.Round([Saldo] * (1 + Tasa), 0)
+				        ]
+				    ),
+				    Resultado = Table.FromRecords(
+				        Meses,
+				        type table [Mes = Int64.Type, SaldoAnterior = Int64.Type, Saldo = Int64.Type]
+				    )
+				in
+				    Resultado
+

@@ -1,0 +1,34 @@
+table Generate_Fibonacci
+	lineageTag: 5a03b431-44f6-4ea7-a5c9-fdd142d24172
+
+	column Contador
+		dataType: int64
+		lineageTag: f68d51a9-7b82-42bb-9c23-e7b21a106b88
+		sourceColumn: Contador
+
+	column Actual
+		dataType: int64
+		lineageTag: 6f06def9-42dc-403f-a28e-5cab7de3c9b8
+		sourceColumn: Actual
+
+	column Siguiente
+		dataType: int64
+		lineageTag: 2d427719-f5e2-4da8-9eaf-7e9631c733b4
+		sourceColumn: Siguiente
+
+	partition Generate_Fibonacci = m
+		mode: import
+		queryGroup: 'List.Generate'
+		source =
+				let
+				    Estados = List.Generate(
+				        () => [Contador = 1, Actual = 0, Siguiente = 1],
+				        each [Contador] <= 20,
+				        each [Contador = [Contador] + 1,
+				              Actual = [Siguiente],
+				              Siguiente = [Actual] + [Siguiente]]
+				    ),
+				    Resultado = Table.FromRecords(Estados, type table [Contador = Int64.Type, Actual = Int64.Type, Siguiente = Int64.Type])
+				in
+				    Resultado
+

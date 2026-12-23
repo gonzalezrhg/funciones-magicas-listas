@@ -1,0 +1,32 @@
+table TransformMany_Ej2_Cuotas
+	lineageTag: ceba50bc-e0e8-477b-936b-e43e789faf3b
+
+	column Pedido
+		dataType: int64
+		lineageTag: 87edac63-4f28-4923-976d-b827c3db1306
+		sourceColumn: Pedido
+
+	column Cuota
+		dataType: int64
+		lineageTag: 31171efc-9b5b-41c3-bc49-fdb879a54ea2
+		sourceColumn: Cuota
+
+	partition TransformMany_Ej2_Cuotas = m
+		mode: import
+		queryGroup: 'List.TransformMany'
+		source =
+				let
+				    Pedidos = {
+				        [Pedido = 1, Cuotas = 2],
+				        [Pedido = 2, Cuotas = 3],
+				        [Pedido = 3, Cuotas = 1]
+				    },
+				    Detalle = List.TransformMany(
+				        Pedidos,
+				        each List.Numbers(1, [Cuotas]),
+				        (pedido, cuota) => [Pedido = pedido[Pedido], Cuota = cuota]
+				    ),
+				    Resultado = Table.FromRecords(Detalle, type table [Pedido = Int64.Type, Cuota = Int64.Type])
+				in
+				    Resultado
+

@@ -1,0 +1,50 @@
+table TransformMany_Ej3_Vencimientos
+	lineageTag: c77fc037-4510-4f6f-a818-c710821338db
+
+	column Credito
+		dataType: string
+		lineageTag: faeb5103-978f-41b3-a4e0-738a3e0afdcc
+		sourceColumn: Credito
+
+	column Cuota
+		dataType: int64
+		lineageTag: 4f26ace8-a783-4b2d-965e-584b15f410d6
+		sourceColumn: Cuota
+
+	column Vence
+		dataType: dateTime
+		lineageTag: 05d17ebe-c0ae-405a-818d-afff134b752f
+		sourceColumn: Vence
+
+	column Monto
+		dataType: int64
+		lineageTag: 14e1c228-395c-405b-83d7-32ef8be7fac0
+		sourceColumn: Monto
+
+	partition TransformMany_Ej3_Vencimientos = m
+		mode: import
+		queryGroup: 'List.TransformMany'
+		source =
+				let
+				    Creditos = {
+				        [Credito = "A", Inicio = #date(2026, 1, 31), Monto = 120000, Cuotas = 3],
+				        [Credito = "B", Inicio = #date(2026, 2, 15), Monto = 60000, Cuotas = 2],
+				        [Credito = "C", Inicio = #date(2026, 3, 10), Monto = 90000, Cuotas = 3]
+				    },
+				    Calendario = List.TransformMany(
+				        Creditos,
+				        each List.Numbers(0, [Cuotas]),
+				        (credito, k) => [
+				            Credito = credito[Credito],
+				            Cuota = k + 1,
+				            Vence = Date.AddMonths(credito[Inicio], k),
+				            Monto = credito[Monto] / credito[Cuotas]
+				        ]
+				    ),
+				    Resultado = Table.FromRecords(
+				        Calendario,
+				        type table [Credito = text, Cuota = Int64.Type, Vence = date, Monto = Int64.Type]
+				    )
+				in
+				    Resultado
+

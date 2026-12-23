@@ -1,0 +1,49 @@
+table Conjuntos_Ej3_Columnas
+	lineageTag: c488b5d0-6558-41d9-a4fa-df68136f07de
+
+	column Pregunta
+		dataType: string
+		lineageTag: 849df2c7-84db-4d00-8a8d-cfb5496da59b
+		sourceColumn: Pregunta
+
+	column Respuesta
+		dataType: string
+		lineageTag: 091885f8-02e2-4991-9b96-eb495428e550
+		sourceColumn: Respuesta
+
+	partition Conjuntos_Ej3_Columnas = m
+		mode: import
+		queryGroup: 'List.Difference_Intersect_Union'
+		source =
+				let
+				    Pedidos = #table(
+				        type table [IDPedido = Int64.Type, Cliente = text, Monto = Int64.Type],
+				        {
+				            {1, "Andes", 120000},
+				            {2, "Sur", 45000},
+				            {3, "Norte", 78000},
+				            {4, "Pacífico", null},
+				            {5, "Andes", 150000},
+				            {6, "Sur", 32000},
+				            {7, "Norte", 91000},
+				            {8, "Pacífico", 56000}
+				        }
+				    ),
+				    Esperadas = {"IDPedido", "Cliente", "Monto", "Fecha"},
+				    Actuales = Table.ColumnNames(Pedidos),
+				    Faltantes = List.Difference(Esperadas, Actuales),
+				    Sobrantes = List.Difference(Actuales, Esperadas),
+				    Seleccion = Table.SelectColumns(Pedidos, List.Intersect({Esperadas, Actuales})),
+				    Txt = (l) => "{" & Text.Combine(List.Transform(l, each """" & _ & """"), ", ") & "}",
+				    Resultado = #table(
+				        type table [Pregunta = text, Respuesta = text],
+				        {
+				            {"Faltantes", Txt(Faltantes)},
+				            {"Sobrantes", Txt(Sobrantes)},
+				            {"Columnas seleccionadas", Txt(Table.ColumnNames(Seleccion))},
+				            {"Filas seleccionadas", Text.From(Table.RowCount(Seleccion))}
+				        }
+				    )
+				in
+				    Resultado
+

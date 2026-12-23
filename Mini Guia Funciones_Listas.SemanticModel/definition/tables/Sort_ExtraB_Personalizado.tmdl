@@ -1,0 +1,28 @@
+table Sort_ExtraB_Personalizado
+	lineageTag: 3be4c9f5-d74a-4793-9b66-4c55efb8a118
+
+	column Cliente
+		dataType: string
+		lineageTag: fcf0b00b-10fa-4723-86e8-e052a6d11d1b
+		sourceColumn: Cliente
+
+	column Clave
+		dataType: int64
+		lineageTag: 52d961b7-8db3-4419-981d-ff999e60d78e
+		sourceColumn: Clave
+
+	partition Sort_ExtraB_Personalizado = m
+		mode: import
+		queryGroup: 'List.Sort'
+		source =
+				let
+				    Clientes = {"Andes", "Sur", "Norte", "Pacífico"},
+				    Prioridad = {"Norte", "Sur", "Andes", "Pacífico"},
+				    Ordenados = List.Sort(Clientes, each List.PositionOf(Prioridad, _)),
+				    Resultado = Table.FromColumns(
+				        {Ordenados, List.Transform(Ordenados, each List.PositionOf(Prioridad, _))},
+				        type table [Cliente = text, Clave = Int64.Type]
+				    )
+				in
+				    Resultado
+
